@@ -89,8 +89,9 @@ canvas#view{width:100%;height:auto;display:block;cursor:crosshair;touch-action:n
     <div>
       <div class="card">
         <h2>1. Image</h2>
-        <div id="drop" class="drop" tabindex="0" role="button" aria-label="Choose an image">
-          <strong>Drop a PNG or JPG here</strong><br>or click to choose one
+        <div id="drop" class="drop">
+          <strong>Drop a PNG or JPG here</strong><br>or
+          <div style="margin-top:8px"><button id="selectFiles" class="primary" type="button">Select Files</button></div>
         </div>
         <input type="file" id="file" accept="image/*" hidden>
         <div class="row" style="margin-top:10px">
@@ -1061,7 +1062,7 @@ const drop = $('drop');
 drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
 drop.addEventListener('dragleave', () => drop.classList.remove('over'));
 drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) loadFile(f); });
-drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); $('file').click(); } });
+drop.addEventListener('click', () => $('file').click());
 $('presets').addEventListener('change', e => { const k = e.target.value; e.target.value = ''; if (k) applyPreset(k); });
 $('auto').addEventListener('click', () => { autoThreshold(); updateLabels(); onEdit(); schedule(0); });
 $('clearCrop').addEventListener('click', () => { S.crop = null; schedule(0); scheduleCheckpoint(); });
