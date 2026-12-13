@@ -50,7 +50,13 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 .chk{display:flex;gap:8px;align-items:center;color:var(--fg);font-size:14px;margin:10px 0 0}
 .chk input{width:auto}
 .sliderhead{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin-top:10px}
-.drop{border:2px dashed var(--line);border-radius:12px;padding:22px 14px;text-align:center;color:var(--mut);cursor:pointer}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:16px 18px;display:flex;align-items:center;gap:16px;text-align:left;color:var(--mut);cursor:pointer}
+.drop .droptext{flex:1 1 auto;min-width:0}
+.drop .droptext .hint{margin:4px 0 0;min-height:0}
+.drop button{flex:none}
+.thumb{flex:none;height:64px;width:auto;max-width:160px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px}
+.thumb[hidden]{display:none}
+@media (max-width:520px){.drop{flex-wrap:wrap}}
 body.dragging .drop{border-color:var(--acc);color:var(--fg)}
 #dropVeil{display:none;position:fixed;inset:8px;z-index:50;pointer-events:none;border:3px dashed var(--acc);border-radius:16px;background:color-mix(in srgb,var(--acc) 12%,transparent);align-items:center;justify-content:center;font-size:20px;font-weight:600;color:var(--fg)}
 body.dragging #dropVeil{display:flex}
@@ -63,6 +69,8 @@ body.dragging #dropVeil{display:flex}
 .drop strong{color:var(--fg)}
 details{margin-top:12px}
 summary{cursor:pointer;color:var(--mut);font-size:14px}
+.adv{margin-top:0}
+.adv>summary{font-size:13px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .viewbox{position:relative;background:var(--field);border:1px dashed var(--line);border-radius:10px;min-height:180px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .viewbox .empty{color:var(--mut);padding:24px;text-align:center}
@@ -73,8 +81,8 @@ canvas#view{width:100%;height:auto;display:block;cursor:crosshair;touch-action:n
 .status.warn{color:var(--warn)}
 .dlnote{color:var(--mut);font-size:13px;margin:8px 0 0}
 .hint{color:var(--mut);font-size:13px;margin:6px 0 0;min-height:1.2em}
-.sample{font-size:48px;line-height:1.2;word-break:break-word;min-height:1.4em;margin:8px 0 4px}
-.glyphs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:12px}
+.sample{font-size:32px;line-height:1.2;word-break:break-word;min-height:1.4em;margin:8px 0 4px}
+.glyphs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:12px;max-height:560px;overflow-y:auto;padding-right:6px}
 .g{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--field);text-align:center}
 .g span{display:block;font-size:44px;line-height:1.1}
 .g small{display:block;color:var(--mut);font-size:12px;margin:2px 0 6px}
@@ -83,6 +91,9 @@ canvas#view{width:100%;height:auto;display:block;cursor:crosshair;touch-action:n
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px 24px;margin:0 0 18px}
 .head .titles{flex:1 1 380px;min-width:0}
 .head .sub{margin:0}
+.head .titles{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+.head .titles h1{margin:0}
+.head .titles .sub{flex:1 1 280px}
 .actions{position:relative;display:flex;flex-wrap:wrap;gap:8px}
 .pill{display:inline-flex;align-items:center;gap:8px;font:inherit;line-height:1.2;text-decoration:none;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:999px;padding:10px 18px}
 .pill svg{width:18px;height:18px;flex:none}
@@ -141,50 +152,42 @@ canvas#view{width:100%;height:auto;display:block;cursor:crosshair;touch-action:n
     <span class="note" id="saveNote">Settings are saved in this browser.</span>
   </div>
 
-  <div class="grid">
-    <div>
-      <div class="card">
-        <h2>1. Image</h2>
-        <div id="drop" class="drop">
-          <strong>Drop a PNG or JPG anywhere on this page</strong><br>or
-          <div style="margin-top:8px"><button id="selectFiles" class="primary" type="button">Select Files</button></div>
-          <div class="hint" style="margin-top:8px;min-height:0">You can also paste an image with Ctrl+V.</div>
-        </div>
-        <input type="file" id="file" accept="image/*" hidden>
-        <div class="row" style="margin-top:10px">
-          <select id="presets" aria-label="Try a sample sheet">
-            <option value="">Try a sample sheet…</option>
-            <option value="printed">Printed serif (demo)</option>
-            <option value="sans">Blocky sans-serif (demo)</option>
-            <option value="mono">Monospace (demo)</option>
-            <option value="photo">Phone photo, tilted (demo)</option>
-          </select>
-        </div>
-        <div class="sliderhead" style="margin-top:14px"><label for="angle" style="margin:0">Straighten</label><span id="angleVal">0.0°</span></div>
-        <div class="row" style="margin-top:6px">
-          <input type="range" id="angle" min="-15" max="15" step="0.1" value="0" style="flex:1" disabled>
-          <button id="autoAngle" class="small" type="button" disabled>Auto</button>
-        </div>
-        <div class="row" style="margin-top:8px">
-          <button id="rotL" class="small" type="button" disabled aria-label="Rotate 90 degrees left">&#8634; Rotate left</button>
-          <button id="rotR" class="small" type="button" disabled aria-label="Rotate 90 degrees right">Rotate right &#8635;</button>
-          <button id="resetRot" class="small" type="button" disabled>Reset</button>
-        </div>
-        <p class="hint" id="rotNote">Tilted photo? Press Auto, or drag the slider.</p>
+  <div class="card">
+    <h2>1. Image</h2>
+    <div id="drop" class="drop">
+      <canvas id="thumb" class="thumb" hidden aria-label="Thumbnail of the loaded image"></canvas>
+      <div class="droptext">
+        <strong>Drop a PNG or JPG anywhere on this page</strong>
+        <div class="hint">You can also paste an image with Ctrl+V.</div>
       </div>
+      <button id="selectFiles" class="primary" type="button">Select Files</button>
+    </div>
+    <input type="file" id="file" accept="image/*" hidden>
+    <div class="row" style="margin-top:10px">
+      <select id="presets" aria-label="Try a sample sheet">
+        <option value="">Try a sample sheet…</option>
+        <option value="printed">Printed serif (demo)</option>
+        <option value="sans">Blocky sans-serif (demo)</option>
+        <option value="mono">Monospace (demo)</option>
+        <option value="photo">Phone photo, tilted (demo)</option>
+      </select>
+    </div>
+  </div>
 
+  <div class="grid" style="margin-top:16px">
+    <div>
       <div class="card">
         <h2>2. What is on the sheet?</h2>
         <label for="chars">Characters, one line per row, in the order they appear</label>
         <textarea id="chars" spellcheck="false" placeholder="ABC&#10;abc&#10;123"></textarea>
-        <label for="desc">Characters that hang below the baseline</label>
-        <input type="text" id="desc" value="gjpqy" spellcheck="false">
+        <input type="hidden" id="desc" value="gjpqy">
         <label for="name">Font name</label>
         <input type="text" id="name" value="MyTracedFont" spellcheck="false">
       </div>
 
       <div class="card">
-        <h2>3. Fine-tune</h2>
+        <details class="adv">
+        <summary>Advanced Options</summary>
         <div class="sliderhead"><label for="thr" style="margin:0">Darkness cut-off</label><span id="thrVal"></span></div>
         <div class="row" style="margin-top:6px">
           <input type="range" id="thr" min="1" max="254" value="128" style="flex:1">
@@ -207,6 +210,21 @@ canvas#view{width:100%;height:auto;display:block;cursor:crosshair;touch-action:n
           </div>
           <label class="chk"><input type="checkbox" id="shared" checked> Letters in a row share one baseline</label>
         </details>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2>Your font</h2>
+        <label for="sampleText">Try some text</label>
+        <input type="text" id="sampleText" value="Hello, world 123" spellcheck="false">
+        <div class="sample" id="sample"></div>
+        <div class="dlnote" id="dlnote"></div>
+        <div class="exports">
+          <button id="download" class="primary" type="button" disabled>Download .ttf</button>
+          <button id="downloadWoff" type="button" disabled>Download .woff</button>
+          <button id="copyCss" type="button" disabled>Copy CSS</button>
+        </div>
+        <p class="hint" id="exportNote"></p>
       </div>
     </div>
 
@@ -234,18 +252,7 @@ canvas#view{width:100%;height:auto;display:block;cursor:crosshair;touch-action:n
       </div>
 
       <div class="card">
-        <h2>Your font</h2>
-        <label for="sampleText">Try some text</label>
-        <input type="text" id="sampleText" value="Hello, world 123" spellcheck="false">
-        <div class="sample" id="sample"></div>
-        <div class="dlnote" id="dlnote"></div>
-        <div class="exports">
-          <button id="download" class="primary" type="button" disabled>Download .ttf</button>
-          <button id="downloadWoff" type="button" disabled>Download .woff</button>
-          <button id="copyCss" type="button" disabled>Copy CSS</button>
-        </div>
-        <p class="hint" id="exportNote"></p>
-        <h2 style="margin-top:14px">Letters</h2>
+        <h2>Letters</h2>
         <p class="hint" style="margin:0 0 4px">Spacing sets the gap on each side of a letter. Leave it blank to use the general value.</p>
         <div class="glyphs" id="glyphs"></div>
       </div>
@@ -259,7 +266,6 @@ canvas#view{width:100%;height:auto;display:block;cursor:crosshair;touch-action:n
       <p>Turn a picture of letters or numbers into an installable .ttf or .woff font. Everything runs in your browser, so your images are never uploaded, and once the page has loaded it also works offline.</p>
       <ol>
         <li><b>Add an image.</b> Drop a PNG or JPG anywhere on the page, paste one with Ctrl+V (Cmd+V on a Mac), or press Select Files. You can also pick a sample sheet from the sample menu.</li>
-        <li><b>Straighten it.</b> If the photo is tilted, press Auto under Straighten, or drag the slider. Rotate left and Rotate right turn the picture in quarter turns.</li>
         <li><b>Type what is on the sheet.</b> Under "What is on the sheet?", type the characters one row at a time, in the order they appear, left to right and top to bottom. For example, ABC on one row and abc on the next.</li>
         <li><b>Check the outlines.</b> Each detected letter gets a blue box. If the boxes are wrong, adjust the darkness cut-off, or drag a box around just the letters you want. To fix a single shape, click its box: you can give it a different letter or ignore it.</li>
         <li><b>Try your font.</b> Type in "Try some text" to preview it.</li>
@@ -269,7 +275,7 @@ canvas#view{width:100%;height:auto;display:block;cursor:crosshair;touch-action:n
       <ul>
         <li>Use dark ink on light paper, with letters spaced apart. Letters that touch are merged into one shape.</li>
         <li>Keep the sheet flat and well lit.</li>
-        <li>Keep dots on i and j close to their letters, and list g, j, p, q and y under "Characters that hang below the baseline".</li>
+        <li>Keep dots on i and j close to their letters.</li>
         <li>Undo steps back through your changes, and Clear starts over. Your settings are saved in this browser, but images are not.</li>
       </ul>
       <p>You can open these instructions again any time with the Instructions button.</p>
@@ -387,7 +393,7 @@ function setExportsEnabled(on){ for (const id of ['download','downloadWoff','cop
 function showImageState(){
   const has = !!S.gray0;
   $('empty').hidden = has; $('view').hidden = !has; $('clearCrop').hidden = !(has && S.crop);
-  syncRotUI(); updateShapePanel();
+  updateThumb(); updateShapePanel();
 }
 function resetResults(){
   S.info = null; S.fontBuf = null; S.glyphs = null;
@@ -398,6 +404,29 @@ function resetResults(){
   showImageState();
 }
 function onEdit(){ schedule(); scheduleCheckpoint(); persist(); }
+
+// Small preview of the loaded (and straightened) picture inside the Image card.
+function updateThumb(){
+  const t = $('thumb');
+  $('selectFiles').textContent = S.gray0 ? 'Replace File' : 'Select Files';
+  if (!S.gray0){ t.hidden = true; return; }
+  const k = Math.min(1, 320 / S.w, 128 / S.h);
+  const tw = Math.max(1, Math.round(S.w * k)), th = Math.max(1, Math.round(S.h * k));
+  t.width = tw; t.height = th;
+  const ctx = t.getContext('2d'), img = ctx.createImageData(tw, th), g = S.gray0, n = 3;
+  const sx = S.w / tw, sy = S.h / th;
+  for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++){
+    let sum = 0;
+    for (let j = 0; j < n; j++){
+      const py = Math.min(S.h - 1, Math.floor((y + (j + .5) / n) * sy));
+      for (let i = 0; i < n; i++) sum += g[py * S.w + Math.min(S.w - 1, Math.floor((x + (i + .5) / n) * sx))];
+    }
+    const v = sum / (n * n), o = (y * tw + x) * 4;
+    img.data[o] = img.data[o+1] = img.data[o+2] = v; img.data[o+3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  t.hidden = false;
+}
 
 function loadDrawable(src, w, h){
   const MAX = 3000, k = Math.min(1, MAX / Math.max(w, h));
@@ -412,15 +441,19 @@ function loadDrawable(src, w, h){
   clearTimeout(S.rotTimer); S.rotTimer = null;
   S.orig = { gray, w:cw, h:ch, fill:borderFill(gray, cw, ch) }; S.rot = { q:0, a:0 }; S.baseCache = null;
   S.gray0 = gray; S.w = cw; S.h = ch; S.crop = null; S.fix = []; S.sel = null; S.imgId = ++S.imgCount;
-  $('rotNote').textContent = 'Tilted photo? Press Auto, or drag the slider.';
-  syncRotUI();
   // light-on-dark guess from the outer border
   let sum = 0, n = 0;
   for (let x = 0; x < cw; x++){ sum += gray[x] + gray[(ch-1)*cw + x]; n += 2; }
   for (let y = 0; y < ch; y++){ sum += gray[y*cw] + gray[y*cw + cw-1]; n += 2; }
   $('invert').checked = (sum / n) < 110;
   autoThreshold();
+  // straighten automatically when the picture is visibly tilted
+  const tilt = estimateSkew();
+  if (tilt !== null && Math.abs(tilt) >= 0.3){
+    S.rot = { q:0, a:tilt }; buildGray(); autoThreshold();
+  }
   updateLabels();
+  updateThumb();
   schedule(0);
 }
 async function loadFile(file){
@@ -481,28 +514,6 @@ function buildGray(){
     }
   }
   S.gray0 = out; S.w = nw; S.h = nh;
-}
-function syncRotUI(){
-  const has = !!S.orig;
-  $('angle').value = S.rot.a;
-  $('angleVal').textContent = (S.rot.a > 0 ? '+' : '') + S.rot.a.toFixed(1) + '°';
-  for (const id of ['angle', 'autoAngle', 'rotL', 'rotR']) $(id).disabled = !has;
-  $('resetRot').disabled = !has || (S.rot.q === 0 && S.rot.a === 0);
-}
-function setRot(q, a, now){
-  if (!S.orig) return;
-  S.rot = { q: ((q % 4) + 4) % 4, a: Math.max(-15, Math.min(15, Math.round(a * 10) / 10)) };
-  S.crop = null; S.fix = []; S.sel = null;   // both are positions on the old picture
-  syncRotUI();
-  clearTimeout(S.rotTimer);
-  S.rotTimer = setTimeout(applyRot, now ? 0 : 120);
-}
-function applyRot(){
-  S.rotTimer = null;
-  buildGray();
-  S.info = null; S.fontBuf = null; setExportsEnabled(false);
-  draw(null); showImageState();
-  schedule(0); scheduleCheckpoint();
 }
 // Finds the angle that makes the rows of ink line up best: the sharpest row histogram wins.
 function estimateSkew(){
@@ -1377,18 +1388,6 @@ document.addEventListener('paste', e => {
   const f = Array.from(files).find(x => /^image\//.test(x.type));
   if (!f) return;
   e.preventDefault(); loadFile(f);
-});
-
-// straighten and rotate
-$('angle').addEventListener('input', e => { $('rotNote').textContent = ''; setRot(S.rot.q, +e.target.value, false); });
-$('rotL').addEventListener('click', () => { $('rotNote').textContent = ''; setRot(S.rot.q - 1, S.rot.a, true); });
-$('rotR').addEventListener('click', () => { $('rotNote').textContent = ''; setRot(S.rot.q + 1, S.rot.a, true); });
-$('resetRot').addEventListener('click', () => { $('rotNote').textContent = ''; setRot(0, 0, true); });
-$('autoAngle').addEventListener('click', () => {
-  const a = estimateSkew();
-  if (a === null){ $('rotNote').textContent = 'Could not find any letters to line up. Check the darkness cut-off.'; return; }
-  setRot(S.rot.q, a, true);   // measured on the quarter-turned original, so it replaces the current angle
-  $('rotNote').textContent = Math.abs(a) < .15 ? 'Already straight.' : `Straightened by ${a > 0 ? '+' : ''}${a.toFixed(1)}°.`;
 });
 
 // fix one shape
