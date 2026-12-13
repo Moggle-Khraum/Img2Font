@@ -82,7 +82,7 @@ canvas#view{width:100%;height:auto;display:block;cursor:crosshair;touch-action:n
 .dlnote{color:var(--mut);font-size:13px;margin:8px 0 0}
 .hint{color:var(--mut);font-size:13px;margin:6px 0 0;min-height:1.2em}
 .sample{font-size:32px;line-height:1.2;word-break:break-word;min-height:1.4em;margin:8px 0 4px}
-.glyphs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:12px;max-height:560px;overflow-y:auto;padding-right:6px}
+.glyphs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:12px;max-height:386px;overflow-y:auto;padding-right:6px}
 .g{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--field);text-align:center}
 .g span{display:block;font-size:44px;line-height:1.1}
 .g small{display:block;color:var(--mut);font-size:12px;margin:2px 0 6px}
@@ -91,6 +91,16 @@ canvas#view{width:100%;height:auto;display:block;cursor:crosshair;touch-action:n
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px 24px;margin:0 0 18px}
 .head .titles{flex:1 1 380px;min-width:0}
 .head .sub{margin:0}
+.steps{display:flex;gap:8px;margin:0 0 16px}
+.stepbtn{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;border-radius:999px;background:transparent}
+.stepbtn .num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:none;border-radius:50%;border:1px solid var(--line);font-size:13px}
+.stepbtn.on{background:var(--acc);color:var(--accfg);border-color:transparent;font-weight:500}
+.stepbtn.on .num{border-color:currentColor}
+.step[hidden]{display:none}
+.stepbtn:disabled{opacity:.45;cursor:not-allowed}
+.wiznav{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
+.wiznav .next{margin-left:auto}
+@media (max-width:520px){.steps{gap:4px}.stepbtn{padding:8px 6px;gap:5px;font-size:13px}}
 .head .titles{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
 .head .titles h1{margin:0}
 .head .titles .sub{flex:1 1 280px}
@@ -152,6 +162,13 @@ canvas#view{width:100%;height:auto;display:block;cursor:crosshair;touch-action:n
     <span class="note" id="saveNote">Settings are saved in this browser.</span>
   </div>
 
+  <nav class="steps" id="steps" aria-label="Steps">
+    <button type="button" class="stepbtn on" data-step="1" aria-current="step"><span class="num">1</span>Image</button>
+    <button type="button" class="stepbtn" data-step="2"><span class="num">2</span>Sheet &amp; shapes</button>
+    <button type="button" class="stepbtn" data-step="3"><span class="num">3</span>Your font</button>
+  </nav>
+
+  <section id="step1" class="step">
   <div class="card">
     <h2>1. Image</h2>
     <div id="drop" class="drop">
@@ -173,16 +190,37 @@ canvas#view{width:100%;height:auto;display:block;cursor:crosshair;touch-action:n
       </select>
     </div>
   </div>
+    <div class="wiznav"><button type="button" class="primary next" data-go="next">Next</button></div>
+  </section>
 
-  <div class="grid" style="margin-top:16px">
-    <div>
+  <section id="step2" class="step" hidden>
+      <div class="card">
+        <h2>Detected shapes</h2>
+        <div class="viewbox" id="viewbox"><div class="empty" id="empty">Your image will appear here.</div><canvas id="view" hidden></canvas></div>
+        <p class="hint">Click a box to change its letter or ignore it. Drag to limit detection to an area.</p>
+        <div class="shapetools" id="shapeTools" hidden>
+          <p id="shapeMsg"></p>
+          <div class="row">
+            <input type="text" id="shapeChar" maxlength="4" autocomplete="off" spellcheck="false" aria-label="Letter for this shape">
+            <button id="shapeSet" class="small primary" type="button">Set letter</button>
+            <button id="shapeAuto" class="small" type="button">Use automatic letter</button>
+            <button id="shapeIgnore" class="small" type="button">Ignore shape</button>
+            <button id="shapeRestore" class="small" type="button">Restore shape</button>
+            <button id="shapeClose" class="small" type="button">Close</button>
+          </div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="clearCrop" class="small" type="button" hidden>Clear selection</button>
+          <button id="clearFixes" class="small" type="button" hidden>Reset shape fixes</button>
+        </div>
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+      </div>
+
       <div class="card">
         <h2>2. What is on the sheet?</h2>
         <label for="chars">Characters, one line per row, in the order they appear</label>
         <textarea id="chars" spellcheck="false" placeholder="ABC&#10;abc&#10;123"></textarea>
         <input type="hidden" id="desc" value="gjpqy">
-        <label for="name">Font name</label>
-        <input type="text" id="name" value="MyTracedFont" spellcheck="false">
       </div>
 
       <div class="card">
@@ -214,7 +252,18 @@ canvas#view{width:100%;height:auto;display:block;cursor:crosshair;touch-action:n
       </div>
 
       <div class="card">
+        <h2>Letters</h2>
+        <p class="hint" style="margin:0 0 4px">Spacing sets the gap on each side of a letter. Leave it blank to use the general value.</p>
+        <div class="glyphs" id="glyphs"></div>
+      </div>
+    <div class="wiznav"><button type="button" data-go="prev">Back</button><button type="button" class="primary next" data-go="next">Next</button></div>
+  </section>
+
+  <section id="step3" class="step" hidden>
+      <div class="card">
         <h2>Your font</h2>
+        <label for="name">Font name</label>
+        <input type="text" id="name" value="MyTracedFont" spellcheck="false">
         <label for="sampleText">Try some text</label>
         <input type="text" id="sampleText" value="Hello, world 123" spellcheck="false">
         <div class="sample" id="sample"></div>
@@ -226,38 +275,8 @@ canvas#view{width:100%;height:auto;display:block;cursor:crosshair;touch-action:n
         </div>
         <p class="hint" id="exportNote"></p>
       </div>
-    </div>
-
-    <div>
-      <div class="card">
-        <h2>Detected shapes</h2>
-        <div class="viewbox" id="viewbox"><div class="empty" id="empty">Your image will appear here.</div><canvas id="view" hidden></canvas></div>
-        <p class="hint">Click a box to change its letter or ignore it. Drag to limit detection to an area.</p>
-        <div class="shapetools" id="shapeTools" hidden>
-          <p id="shapeMsg"></p>
-          <div class="row">
-            <input type="text" id="shapeChar" maxlength="4" autocomplete="off" spellcheck="false" aria-label="Letter for this shape">
-            <button id="shapeSet" class="small primary" type="button">Set letter</button>
-            <button id="shapeAuto" class="small" type="button">Use automatic letter</button>
-            <button id="shapeIgnore" class="small" type="button">Ignore shape</button>
-            <button id="shapeRestore" class="small" type="button">Restore shape</button>
-            <button id="shapeClose" class="small" type="button">Close</button>
-          </div>
-        </div>
-        <div class="row" style="margin-top:8px">
-          <button id="clearCrop" class="small" type="button" hidden>Clear selection</button>
-          <button id="clearFixes" class="small" type="button" hidden>Reset shape fixes</button>
-        </div>
-        <div class="status" id="status" role="status" aria-live="polite"></div>
-      </div>
-
-      <div class="card">
-        <h2>Letters</h2>
-        <p class="hint" style="margin:0 0 4px">Spacing sets the gap on each side of a letter. Leave it blank to use the general value.</p>
-        <div class="glyphs" id="glyphs"></div>
-      </div>
-    </div>
-  </div>
+    <div class="wiznav"><button type="button" data-go="prev">Back</button></div>
+  </section>
 
   <dialog id="help" aria-labelledby="helpTitle">
     <button id="helpX" class="iconbtn" type="button" aria-label="Close instructions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg></button>
@@ -385,6 +404,7 @@ function clearAll(){
   applySettings(DEFAULTS);
   $('file').value = '';
   resetResults(); persist(); checkpoint();
+  goStep(1);
 }
 
 /* --------------------------------------------------------- UI helpers */
@@ -403,12 +423,26 @@ function resetResults(){
   setStatus(S.gray0 ? 'Reading the image…' : 'Start with a photo or a sample sheet.');
   showImageState();
 }
+let curStep = 1;
+function goStep(n){
+  curStep = S.gray0 ? Math.max(1, Math.min(3, n)) : 1;   // steps 2 and 3 need an image
+  for (let i = 1; i <= 3; i++){
+    $('step' + i).hidden = i !== curStep;
+    const b = document.querySelector('.stepbtn[data-step="' + i + '"]');
+    b.classList.toggle('on', i === curStep);
+    if (i === curStep) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+  }
+  window.scrollTo({ top:0 });
+}
 function onEdit(){ schedule(); scheduleCheckpoint(); persist(); }
 
 // Small preview of the loaded (and straightened) picture inside the Image card.
 function updateThumb(){
   const t = $('thumb');
   $('selectFiles').textContent = S.gray0 ? 'Replace File' : 'Select Files';
+  for (const i of [2, 3]) document.querySelector('.stepbtn[data-step="' + i + '"]').disabled = !S.gray0;
+  document.querySelector('#step1 [data-go="next"]').disabled = !S.gray0;
+  if (!S.gray0 && curStep !== 1) goStep(1);
   if (!S.gray0){ t.hidden = true; return; }
   const k = Math.min(1, 320 / S.w, 128 / S.h);
   const tw = Math.max(1, Math.round(S.w * k)), th = Math.max(1, Math.round(S.h * k));
@@ -463,6 +497,7 @@ async function loadFile(file){
     loadDrawable(img, img.naturalWidth, img.naturalHeight);
     URL.revokeObjectURL(url);
     checkpoint();
+    goStep(2);
   }catch(e){ setStatus('Could not read that file as an image.', 'bad'); }
 }
 /* ------------------------------------------------- rotate and straighten */
@@ -586,6 +621,7 @@ function applyPreset(key){
   applySettings({ ...p.settings, chars: SHEET_ROWS.join('\n'), shared: true });
   S.overrides = {};
   onEdit(); checkpoint();
+  goStep(2);
 }
 
 /* ----------------------------------------------------------- image analysis */
@@ -1360,6 +1396,8 @@ async function copyCss(){
 }
 
 /* events */
+for (const b of document.querySelectorAll('.stepbtn')) b.addEventListener('click', () => goStep(+b.dataset.step));
+for (const b of document.querySelectorAll('[data-go]')) b.addEventListener('click', () => goStep(curStep + (b.dataset.go === 'next' ? 1 : -1)));
 $('file').addEventListener('change', e => {
   const f = e.target.files[0];
   if (f) loadFile(f);
