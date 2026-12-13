@@ -6,11 +6,12 @@ Turn a picture of letters or numbers into a font you can install. Img2Font is fr
 
 ## Quick start
 
-1. **Add an image.** Drop a PNG or JPG onto the page, or click the box to choose one. You can also pick a sample sheet from the "Try a sample sheet" menu.
-2. **Type what's on the sheet.** In "What is on the sheet?", type the characters one row at a time, in the order they appear, from left to right and top to bottom. For example, `ABC` on one row and `abc` on the next.
-3. **Check the outlines.** Each detected letter gets a blue box. If the boxes are wrong, adjust the darkness cut-off or drag a box around just the letters you want.
-4. **Try your font.** Type in "Try some text" to preview it.
-5. **Download.** Choose .ttf to install the font on a computer, or .woff for the web. "Copy CSS" gives you a ready-made `@font-face` rule with the font embedded.
+1. **Add an image.** Drop a PNG or JPG anywhere on the page, paste one with Ctrl+V (Cmd+V on a Mac), or press **Select Files**. You can also pick a sample sheet from the "Try a sample sheet" menu.
+2. **Straighten it.** If the photo is tilted, press **Auto** under "Straighten", or drag the slider. **Rotate left** and **Rotate right** turn the picture in quarter turns.
+3. **Type what's on the sheet.** In "What is on the sheet?", type the characters one row at a time, in the order they appear, from left to right and top to bottom. For example, `ABC` on one row and `abc` on the next.
+4. **Check the outlines.** Each detected letter gets a blue box. If the boxes are wrong, adjust the darkness cut-off or drag a box around just the letters you want. To fix a single shape, click its box: you can give it a different letter or ignore it (see "Fixing one shape" below).
+5. **Try your font.** Type in "Try some text" to preview it.
+6. **Download.** Choose .ttf to install the font on a computer, or .woff for the web. "Copy CSS" gives you a ready-made `@font-face` rule with the font embedded.
 
 ## Tips for a good result
 
@@ -20,9 +21,23 @@ Turn a picture of letters or numbers into a font you can install. Img2Font is fr
 - If the status says there are more shapes than characters, it usually means part of the sheet is being picked up as letters. Drag a box around just the letters.
 - Use the spacing box under a letter to adjust the gap on each side of it. Leave it blank to use the general spacing.
 
+## About and credits
+
+The footer of the page links to the GitHub source and has short **About** and **Credits** sections.
+
+## Fixing one shape
+
+Click a box on the picture to select it. A small panel appears under the picture:
+
+- **Set letter** gives that shape a different character. Its label turns purple. If another shape already has that letter, fix that one too (for example, to swap two letters, set each to the other's letter).
+- **Ignore shape** leaves it out, for example a logo or smudge that was counted as a letter. If the status says there are too many shapes, click the box that is not a letter. The red boxes are only the leftovers, so the extra one may be a blue box.
+- **Restore shape** brings an ignored shape (drawn with a dashed grey box) back. **Reset shape fixes** clears all of them.
+
+Shape fixes are remembered by position, so they survive small changes to the sliders. Turning or straightening the picture, or loading a new image, clears them.
+
 ## Controls
 
-- **Undo** (or Ctrl+Z / Cmd+Z) steps back through your changes, including loading an image, slider moves, spacing edits, and clearing.
+- **Undo** (or Ctrl+Z / Cmd+Z) steps back through your changes, including loading an image, turning it, shape fixes, slider moves, spacing edits, and clearing.
 - **Clear** removes the image, resets the settings to their defaults, and clears the letter spacing. You can undo it.
 - Your settings and letter layout are saved in your browser, so they're still there next time. Images are not saved.
 
@@ -33,7 +48,7 @@ Img2Font works without an internet connection once it has loaded once. Open the 
 ## Files
 
 - `index.html`: the whole app, with its styles and code. It works on its own.
-- `sw.js`, `manifest.webmanifest`, `icon.svg`: optional helpers for offline use and installing. Img2Font still works without them.
+- `sw.js`, `manifest.webmanifest`, `icon.svg`, `favicon.ico` and the `icon-*.png` / `favicon-32.png` / `apple-touch-icon.png` images: optional helpers for offline use, installing and the page icon. Img2Font still works without them.
 
 ## Limits
 

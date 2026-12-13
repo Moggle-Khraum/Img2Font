@@ -51,7 +51,15 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 .chk input{width:auto}
 .sliderhead{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin-top:10px}
 .drop{border:2px dashed var(--line);border-radius:12px;padding:22px 14px;text-align:center;color:var(--mut);cursor:pointer}
-.drop.over{border-color:var(--acc);color:var(--fg)}
+body.dragging .drop{border-color:var(--acc);color:var(--fg)}
+#dropVeil{display:none;position:fixed;inset:8px;z-index:50;pointer-events:none;border:3px dashed var(--acc);border-radius:16px;background:color-mix(in srgb,var(--acc) 12%,transparent);align-items:center;justify-content:center;font-size:20px;font-weight:600;color:var(--fg)}
+body.dragging #dropVeil{display:flex}
+#dropVeil span{background:var(--card);border:1px solid var(--acc);border-radius:10px;padding:12px 20px}
+.shapetools{margin-top:10px;padding:10px 12px;border:1px solid var(--acc);border-radius:10px;background:var(--field)}
+.shapetools[hidden]{display:none}
+.shapetools p{margin:0 0 8px;font-size:14px}
+.shapetools input[type=text]{width:64px;text-align:center}
+.shapetools button[hidden]{display:none}
 .drop strong{color:var(--fg)}
 details{margin-top:12px}
 summary{cursor:pointer;color:var(--mut);font-size:14px}
@@ -72,9 +80,15 @@ canvas#view{width:100%;height:auto;display:block;cursor:crosshair;touch-action:n
 .g small{display:block;color:var(--mut);font-size:12px;margin:2px 0 6px}
 .g input{font-size:13px;padding:4px 6px;text-align:center}
 .exports{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.foot{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+.foot p{margin:8px 0;max-width:70ch}
+.foot .links{margin:0 0 4px}
+.foot a{color:var(--acc)}
+.foot details{margin-top:8px}
 </style>
 </head>
 <body>
+<div id="dropVeil" aria-hidden="true"><span>Drop the image to load it</span></div>
 <div class="wrap">
   <h1>Image to Font</h1>
   <p class="sub">Turn a picture of letters or numbers into an installable font. Everything happens in your browser, and nothing is uploaded.</p>
@@ -90,8 +104,9 @@ canvas#view{width:100%;height:auto;display:block;cursor:crosshair;touch-action:n
       <div class="card">
         <h2>1. Image</h2>
         <div id="drop" class="drop">
-          <strong>Drop a PNG or JPG here</strong><br>or
+          <strong>Drop a PNG or JPG anywhere on this page</strong><br>or
           <div style="margin-top:8px"><button id="selectFiles" class="primary" type="button">Select Files</button></div>
+          <div class="hint" style="margin-top:8px;min-height:0">You can also paste an image with Ctrl+V.</div>
         </div>
         <input type="file" id="file" accept="image/*" hidden>
         <div class="row" style="margin-top:10px">
@@ -103,6 +118,17 @@ canvas#view{width:100%;height:auto;display:block;cursor:crosshair;touch-action:n
             <option value="photo">Phone photo, tilted (demo)</option>
           </select>
         </div>
+        <div class="sliderhead" style="margin-top:14px"><label for="angle" style="margin:0">Straighten</label><span id="angleVal">0.0°</span></div>
+        <div class="row" style="margin-top:6px">
+          <input type="range" id="angle" min="-15" max="15" step="0.1" value="0" style="flex:1" disabled>
+          <button id="autoAngle" class="small" type="button" disabled>Auto</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="rotL" class="small" type="button" disabled aria-label="Rotate 90 degrees left">&#8634; Rotate left</button>
+          <button id="rotR" class="small" type="button" disabled aria-label="Rotate 90 degrees right">Rotate right &#8635;</button>
+          <button id="resetRot" class="small" type="button" disabled>Reset</button>
+        </div>
+        <p class="hint" id="rotNote">Tilted photo? Press Auto, or drag the slider.</p>
       </div>
 
       <div class="card">
@@ -146,7 +172,22 @@ canvas#view{width:100%;height:auto;display:block;cursor:crosshair;touch-action:n
       <div class="card">
         <h2>Detected shapes</h2>
         <div class="viewbox" id="viewbox"><div class="empty" id="empty">Your image will appear here.</div><canvas id="view" hidden></canvas></div>
-        <div class="row" style="margin-top:8px"><button id="clearCrop" class="small" type="button" hidden>Clear selection</button></div>
+        <p class="hint">Click a box to change its letter or ignore it. Drag to limit detection to an area.</p>
+        <div class="shapetools" id="shapeTools" hidden>
+          <p id="shapeMsg"></p>
+          <div class="row">
+            <input type="text" id="shapeChar" maxlength="4" autocomplete="off" spellcheck="false" aria-label="Letter for this shape">
+            <button id="shapeSet" class="small primary" type="button">Set letter</button>
+            <button id="shapeAuto" class="small" type="button">Use automatic letter</button>
+            <button id="shapeIgnore" class="small" type="button">Ignore shape</button>
+            <button id="shapeRestore" class="small" type="button">Restore shape</button>
+            <button id="shapeClose" class="small" type="button">Close</button>
+          </div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="clearCrop" class="small" type="button" hidden>Clear selection</button>
+          <button id="clearFixes" class="small" type="button" hidden>Reset shape fixes</button>
+        </div>
         <div class="status" id="status" role="status" aria-live="polite"></div>
       </div>
 
@@ -168,6 +209,23 @@ canvas#view{width:100%;height:auto;display:block;cursor:crosshair;touch-action:n
       </div>
     </div>
   </div>
+
+  <footer class="foot">
+    <p class="links">
+      <a href="https://github.com/Moggle-Khraum/Img2Font" target="_blank" rel="noopener">GitHub source</a>
+    </p>
+    <details id="about">
+      <summary>About</summary>
+      <p>Image to Font (Img2Font) turns a picture of letters or numbers into an installable .ttf or .woff font. Photograph or scan a sheet, type what is on it, and the page traces each shape into a glyph.</p>
+      <p>Everything runs in your browser. Your images are never uploaded, and only your settings are saved on your own device. Once the page has loaded, it also works offline.</p>
+    </details>
+    <details id="credits">
+      <summary>Credits</summary>
+      <p>Created by <a href="https://github.com/Moggle-Khraum" target="_blank" rel="noopener">Moggle-Khraum</a>.</p>
+      <p>The tracing, font building (TrueType and WOFF) and everything else on this page is plain JavaScript in a single file, with no third-party libraries.</p>
+      <p>The sample sheets are drawn with fonts already installed on your device.</p>
+    </details>
+  </footer>
 </div>
 
 <script>
@@ -177,7 +235,9 @@ const $ = id => document.getElementById(id);
 
 const S = { gray0:null, w:0, h:0, crop:null, runId:0, buildId:0, fontBuf:null, fam:null, info:null,
   glyphs:null, timer:null, rbTimer:null, cpTimer:null, fontCount:0, imgCount:0, imgId:0,
-  overrides:{}, undo:[], lastSnap:null, lastSig:'' };
+  overrides:{}, undo:[], lastSnap:null, lastSig:'',
+  orig:null, rot:{ q:0, a:0 }, baseCache:null, rotTimer:null,   // source image and how it is turned
+  fix:[], sel:null, panelKey:'' };                               // shapes the user ignored or relabelled
 const KEY = 'img2font:v1';
 const MAX_UNDO = 40;
 const SHEET_ROWS = ['ABCDEFGHIJKLM','NOPQRSTUVWXYZ','abcdefghijklm','nopqrstuvwxyz','0123456789'];
@@ -225,9 +285,11 @@ function restore(){
 /* ------------------------------------------------------- undo history */
 // Sample text is not part of the undo history; everything else is.
 const undoable = s => { const { sampleText, ...rest } = s; return rest; };
-function currentSig(){ return JSON.stringify([undoable(getSettings()), S.overrides, S.crop, S.imgId]); }
+function currentSig(){ return JSON.stringify([undoable(getSettings()), S.overrides, S.crop, S.imgId, S.rot, S.fix]); }
+// The turned picture is rebuilt from the original, so a snapshot only keeps the original and the turn.
 function takeSnap(){
-  return { gray:S.gray0, w:S.w, h:S.h, imgId:S.imgId, crop:S.crop ? { ...S.crop } : null,
+  return { orig:S.orig, rot:{ ...S.rot }, imgId:S.imgId, crop:S.crop ? { ...S.crop } : null,
+    fix: JSON.parse(JSON.stringify(S.fix)),
     overrides: JSON.parse(JSON.stringify(S.overrides)), settings: undoable(getSettings()) };
 }
 function updateButtons(){ $('undo').disabled = S.undo.length === 0; }
@@ -246,7 +308,10 @@ function undo(){
   checkpoint();
   const prev = S.undo.pop();
   if (!prev){ updateButtons(); return; }
-  S.gray0 = prev.gray; S.w = prev.w; S.h = prev.h; S.imgId = prev.imgId;
+  clearTimeout(S.rotTimer); S.rotTimer = null;
+  S.orig = prev.orig; S.rot = { ...prev.rot }; S.imgId = prev.imgId;
+  S.fix = JSON.parse(JSON.stringify(prev.fix)); S.sel = null;
+  buildGray();
   S.crop = prev.crop ? { ...prev.crop } : null;
   S.overrides = JSON.parse(JSON.stringify(prev.overrides));
   applySettings(prev.settings);
@@ -257,9 +322,10 @@ function undo(){
 }
 function clearAll(){
   checkpoint();
-  clearTimeout(S.timer); clearTimeout(S.rbTimer);
+  clearTimeout(S.timer); clearTimeout(S.rbTimer); clearTimeout(S.rotTimer); S.rotTimer = null;
   S.runId++; S.buildId++;
   S.gray0 = null; S.w = 0; S.h = 0; S.imgId = 0; S.crop = null; S.overrides = {};
+  S.orig = null; S.rot = { q:0, a:0 }; S.baseCache = null; S.fix = []; S.sel = null;
   applySettings(DEFAULTS);
   $('file').value = '';
   resetResults(); persist(); checkpoint();
@@ -271,6 +337,7 @@ function setExportsEnabled(on){ for (const id of ['download','downloadWoff','cop
 function showImageState(){
   const has = !!S.gray0;
   $('empty').hidden = has; $('view').hidden = !has; $('clearCrop').hidden = !(has && S.crop);
+  syncRotUI(); updateShapePanel();
 }
 function resetResults(){
   S.info = null; S.fontBuf = null; S.glyphs = null;
@@ -292,7 +359,11 @@ function loadDrawable(src, w, h){
   const d = g.getImageData(0, 0, cw, ch).data;
   const gray = new Uint8Array(cw * ch);
   for (let i = 0, j = 0; i < gray.length; i++, j += 4) gray[i] = (d[j]*299 + d[j+1]*587 + d[j+2]*114) / 1000 | 0;
-  S.gray0 = gray; S.w = cw; S.h = ch; S.crop = null; S.imgId = ++S.imgCount;
+  clearTimeout(S.rotTimer); S.rotTimer = null;
+  S.orig = { gray, w:cw, h:ch, fill:borderFill(gray, cw, ch) }; S.rot = { q:0, a:0 }; S.baseCache = null;
+  S.gray0 = gray; S.w = cw; S.h = ch; S.crop = null; S.fix = []; S.sel = null; S.imgId = ++S.imgCount;
+  $('rotNote').textContent = 'Tilted photo? Press Auto, or drag the slider.';
+  syncRotUI();
   // light-on-dark guess from the outer border
   let sum = 0, n = 0;
   for (let x = 0; x < cw; x++){ sum += gray[x] + gray[(ch-1)*cw + x]; n += 2; }
@@ -311,6 +382,106 @@ async function loadFile(file){
     checkpoint();
   }catch(e){ setStatus('Could not read that file as an image.', 'bad'); }
 }
+/* ------------------------------------------------- rotate and straighten */
+// The picture shown and analysed is always rebuilt from the original: first whole quarter
+// turns, then the fine angle. Positive angles turn the picture clockwise.
+function borderFill(g, w, h){   // typical colour along the edge, used to fill corners that turning exposes
+  const hist = new Uint32Array(256); let n = 0;
+  for (let x = 0; x < w; x++){ hist[g[x]]++; hist[g[(h-1)*w + x]]++; n += 2; }
+  for (let y = 0; y < h; y++){ hist[g[y*w]]++; hist[g[y*w + w-1]]++; n += 2; }
+  let acc = 0;
+  for (let i = 0; i < 256; i++){ acc += hist[i]; if (acc * 2 >= n) return i; }
+  return 255;
+}
+function rotate90(g, w, h){   // clockwise; the result is h wide and w tall
+  const o = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++){ const row = y * w, c = h - 1 - y; for (let x = 0; x < w; x++) o[x * h + c] = g[row + x]; }
+  return o;
+}
+function baseFor(o, q){
+  const c = S.baseCache;
+  if (c && c.src === o && c.q === q) return c;
+  let g = o.gray, w = o.w, h = o.h;
+  for (let i = 0; i < q; i++){ g = rotate90(g, w, h); const t = w; w = h; h = t; }
+  return (S.baseCache = { src:o, q, g, w, h });
+}
+function buildGray(){
+  const o = S.orig;
+  if (!o){ S.gray0 = null; S.w = 0; S.h = 0; return; }
+  const b = baseFor(o, S.rot.q), a = S.rot.a;
+  if (!a){ S.gray0 = b.g; S.w = b.w; S.h = b.h; return; }
+  const t = a * Math.PI / 180, c = Math.cos(t), s = Math.sin(t), W = b.w, H = b.h, src = b.g;
+  // the canvas grows so that no corner of the picture is cut off
+  const nw = Math.ceil(Math.abs(W * c) + Math.abs(H * s)), nh = Math.ceil(Math.abs(W * s) + Math.abs(H * c));
+  const out = new Uint8Array(nw * nh), cx = W / 2 - .5, cy = H / 2 - .5, ox = nw / 2 - .5, oy = nh / 2 - .5;
+  for (let y = 0; y < nh; y++){
+    const dy = y - oy;
+    for (let x = 0; x < nw; x++){
+      const dx = x - ox, sx = c * dx + s * dy + cx, sy = -s * dx + c * dy + cy;
+      let v = o.fill;
+      if (sx > -.5 && sy > -.5 && sx < W - .5 && sy < H - .5){
+        const x0 = Math.floor(sx), y0 = Math.floor(sy), fx = sx - x0, fy = sy - y0;
+        const xa = x0 < 0 ? 0 : x0, xb = x0 + 1 > W - 1 ? W - 1 : x0 + 1;
+        const ya = y0 < 0 ? 0 : y0, yb = y0 + 1 > H - 1 ? H - 1 : y0 + 1;
+        const top = src[ya*W + xa] * (1 - fx) + src[ya*W + xb] * fx;
+        const bot = src[yb*W + xa] * (1 - fx) + src[yb*W + xb] * fx;
+        v = top * (1 - fy) + bot * fy + .5 | 0;
+      }
+      out[y * nw + x] = v;
+    }
+  }
+  S.gray0 = out; S.w = nw; S.h = nh;
+}
+function syncRotUI(){
+  const has = !!S.orig;
+  $('angle').value = S.rot.a;
+  $('angleVal').textContent = (S.rot.a > 0 ? '+' : '') + S.rot.a.toFixed(1) + '°';
+  for (const id of ['angle', 'autoAngle', 'rotL', 'rotR']) $(id).disabled = !has;
+  $('resetRot').disabled = !has || (S.rot.q === 0 && S.rot.a === 0);
+}
+function setRot(q, a, now){
+  if (!S.orig) return;
+  S.rot = { q: ((q % 4) + 4) % 4, a: Math.max(-15, Math.min(15, Math.round(a * 10) / 10)) };
+  S.crop = null; S.fix = []; S.sel = null;   // both are positions on the old picture
+  syncRotUI();
+  clearTimeout(S.rotTimer);
+  S.rotTimer = setTimeout(applyRot, now ? 0 : 120);
+}
+function applyRot(){
+  S.rotTimer = null;
+  buildGray();
+  S.info = null; S.fontBuf = null; setExportsEnabled(false);
+  draw(null); showImageState();
+  schedule(0); scheduleCheckpoint();
+}
+// Finds the angle that makes the rows of ink line up best: the sharpest row histogram wins.
+function estimateSkew(){
+  if (!S.orig) return null;
+  const b = baseFor(S.orig, S.rot.q), g = b.g, W = b.w, H = b.h;
+  const thr = +$('thr').value, inv = $('invert').checked;
+  const step = Math.max(1, Math.round(Math.max(W, H) / 500));
+  const pts = [];
+  for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step){
+    const v = inv ? 255 - g[y*W + x] : g[y*W + x];
+    if (v < thr) pts.push((x - W / 2) / step, (y - H / 2) / step);
+  }
+  const n = pts.length / 2;
+  if (n < 50) return null;
+  const P = Float32Array.from(pts), R = Math.ceil(Math.hypot(W, H) / step / 2) + 2, bins = new Uint32Array(2 * R + 1);
+  const score = deg => {
+    const t = deg * Math.PI / 180, sn = Math.sin(t), cs = Math.cos(t);
+    bins.fill(0);
+    for (let i = 0; i < n; i++) bins[Math.round(sn * P[2*i] + cs * P[2*i + 1]) + R]++;
+    let s = 0; for (let i = 0; i < bins.length; i++) s += bins[i] * bins[i];
+    return s;
+  };
+  let best = 0, bs = -1;
+  for (let d = -15; d <= 15.001; d += .5){ const s = score(d); if (s > bs){ bs = s; best = d; } }
+  const mid = best;
+  for (let d = mid - .5; d <= mid + .5001; d += .1){ const s = score(d); if (s > bs){ bs = s; best = d; } }
+  return Math.max(-15, Math.min(15, Math.round(best * 10) / 10));
+}
+
 /* ------------------------------------------------------- sample sheets */
 const FAMILIES = {
   printed: '"Times New Roman", Georgia, "DejaVu Serif", serif',
@@ -578,7 +749,14 @@ function analyze(o){
   const N = lines.reduce((s, l) => s + l.length, 0);
   const info = { w, h, groups, mains:[], smalls:[], ignored:[], N, found:0, lines, warnings, ok:false, shapes:[] };
   const inCrop = g => !S.crop || (g.cx >= S.crop.x0 && g.cx <= S.crop.x1 && g.cy >= S.crop.y0 && g.cy <= S.crop.y1);
-  const cand = groups.filter(g => inCrop(g) && g.area >= o.minSpeck);
+  // shapes the user ignored or relabelled are matched by position, so they survive small setting changes
+  const forced = new Map(), dropped = new Set();
+  for (const f of S.fix){
+    const g = matchGroup(groups, f.b); if (!g) continue;
+    if (f.ign){ dropped.add(g); forced.delete(g); } else { forced.set(g, f.ch); dropped.delete(g); }
+  }
+  info.userIgnored = [...dropped];
+  const cand = groups.filter(g => inCrop(g) && g.area >= o.minSpeck && !dropped.has(g));
   info.found = cand.length;
   for (const g of groups) if (!cand.includes(g)) info.ignored.push(g);
   if (N === 0){ info.error = 'Type the characters that appear on the sheet in step 2.'; return info; }
@@ -612,8 +790,9 @@ function analyze(o){
   const letterLike = smalls.filter(s => { const r = (s.maxy - s.miny + 1) / medH; return r >= 0.5 && r <= 2; });
   if (letterLike.length){
     for (const s of letterLike) s.flag = true;
-    info.error = `There are ${letterLike.length} more letter-sized shape${letterLike.length > 1 ? 's' : ''} than the ${N} characters you listed (shown in red).` +
-      ' Drag a box around just the letters, or add the missing characters to step 2.';
+    info.error = `There are ${letterLike.length} more letter-sized shape${letterLike.length > 1 ? 's' : ''} than the ${N} characters you listed.` +
+      ' The leftovers are shown in red, but the extra one may be a blue box. Click the box that is not a letter and choose Ignore shape,' +
+      ' or drag a box around just the letters, or add the missing characters to step 2.';
     return info;
   }
   // reading order
@@ -623,6 +802,7 @@ function analyze(o){
     const chunk = order.slice(pos, pos + ln.length).sort((a, b) => a.cx - b.cx); pos += ln.length;
     chunk.forEach((m, i) => { m.ch = ln[i]; m.line = li; seq.push(m); });
   });
+  for (const m of seq) if (forced.has(m)){ m.ch = forced.get(m); m.fixed = true; }   // the user's choice wins
   // trace
   const shapes = [];
   for (const m of seq){
@@ -675,7 +855,7 @@ function makeGlyphs(info, o){
     if (out.has(cp)) dup++;
     out.set(cp, { ch:s.ch, code:cp, contours:cons, xMin, yMin, xMax, yMax, adv: Math.round((s.maxx - s.minx) * scale + 2 * side), lsb: xMin });
   }
-  if (dup) gw.push(`${dup} character${dup > 1 ? 's were' : ' was'} listed twice; the later one was kept.`);
+  if (dup) gw.push(`${dup} character${dup > 1 ? 's were' : ' was'} given to more than one shape; the later one was kept.`);
   return [...out.values()].sort((a, b) => a.code - b.code);
 }
 
@@ -872,6 +1052,9 @@ function draw(info){
   }
   if (!info) return;
   ctx.lineWidth = lw; ctx.font = `bold ${fs}px system-ui, sans-serif`; ctx.textBaseline = 'bottom';
+  ctx.strokeStyle = '#888'; ctx.setLineDash([lw * 3, lw * 3]);   // shapes the user ignored
+  for (const g of info.userIgnored || []) ctx.strokeRect(g.minx - .5, g.miny - .5, g.maxx - g.minx + 1, g.maxy - g.miny + 1);
+  ctx.setLineDash([]);
   for (const g of info.smalls){
     if (g.flag){ ctx.strokeStyle = '#d4202a'; ctx.lineWidth = lw * 2; ctx.strokeRect(g.minx - .5, g.miny - .5, g.maxx - g.minx + 1, g.maxy - g.miny + 1); ctx.lineWidth = lw; }
     else if (g.owner){ ctx.strokeStyle = '#e07b00'; ctx.strokeRect(g.minx - .5, g.miny - .5, g.maxx - g.minx + 1, g.maxy - g.miny + 1); }
@@ -881,10 +1064,73 @@ function draw(info){
     ctx.strokeRect(g.minx - .5, g.miny - .5, g.maxx - g.minx + 1, g.maxy - g.miny + 1);
     if (g.ch){
       const tw = ctx.measureText(g.ch).width + 6, tx = g.minx, ty = g.miny - 1 < fs ? g.maxy + fs + 2 : g.miny - 1;
-      ctx.fillStyle = '#1f4fd8'; ctx.fillRect(tx, ty - fs - 1, tw, fs + 2);
+      ctx.fillStyle = g.fixed ? '#7c3aed' : '#1f4fd8'; ctx.fillRect(tx, ty - fs - 1, tw, fs + 2);   // purple: set by the user
       ctx.fillStyle = '#fff'; ctx.fillText(g.ch, tx + 3, ty);
     }
   }
+  const sel = S.sel && matchGroup([...info.mains, ...info.smalls, ...(info.userIgnored || [])], S.sel);
+  if (sel){
+    const bx = sel.minx - 2.5, by = sel.miny - 2.5, bw = sel.maxx - sel.minx + 6, bh = sel.maxy - sel.miny + 6;
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = lw * 5; ctx.strokeRect(bx, by, bw, bh);
+    ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = lw * 2.5; ctx.strokeRect(bx, by, bw, bh);
+  }
+}
+
+/* ---------------------------------------------- fixing single shapes */
+const boxArea = g => (g.maxx - g.minx + 1) * (g.maxy - g.miny + 1);
+const boxOf = g => [g.minx, g.miny, g.maxx, g.maxy];
+function iou(b, g){
+  const ix = Math.min(b[2], g.maxx) - Math.max(b[0], g.minx) + 1, iy = Math.min(b[3], g.maxy) - Math.max(b[1], g.miny) + 1;
+  if (ix <= 0 || iy <= 0) return 0;
+  const inter = ix * iy;
+  return inter / ((b[2] - b[0] + 1) * (b[3] - b[1] + 1) + boxArea(g) - inter);
+}
+function matchGroup(list, b){   // the shape whose box overlaps the remembered box the most
+  let best = null, bi = .5;
+  for (const g of list){ const v = iou(b, g); if (v >= bi){ bi = v; best = g; } }
+  return best;
+}
+function groupAt(list, x, y){   // the smallest box under the point
+  let best = null, ba = Infinity;
+  for (const g of list){
+    if (x >= g.minx - .5 && x <= g.maxx + .5 && y >= g.miny - .5 && y <= g.maxy + .5){ const a = boxArea(g); if (a < ba){ ba = a; best = g; } }
+  }
+  return best;
+}
+const shapeList = info => [...info.mains, ...info.smalls, ...(info.userIgnored || [])];
+function selectedShape(){ return S.info && S.sel ? matchGroup(shapeList(S.info), S.sel) : null; }
+function setFix(g, f){
+  const b = boxOf(g);
+  S.fix = S.fix.filter(x => iou(x.b, g) < .5);
+  if (f) S.fix.push({ b, ...f });
+  S.sel = b;
+  schedule(0); scheduleCheckpoint();
+}
+function updateShapePanel(){
+  const cf = $('clearFixes'); cf.hidden = !S.fix.length; cf.textContent = `Reset shape fixes (${S.fix.length})`;
+  const box = $('shapeTools'), g = selectedShape(), info = S.info;
+  if (!g){ box.hidden = true; S.panelKey = ''; return; }
+  const ignored = info.userIgnored && info.userIgnored.includes(g), isMain = info.mains.includes(g);
+  const canSet = isMain && !info.error && !!g.ch;
+  let msg;
+  if (ignored) msg = 'This shape is ignored.';
+  else if (isMain) msg = g.ch ? `This shape is “${g.ch}”${g.fixed ? ' (set by you)' : ''}.` : 'This box is counted as one of your letters. Ignore it if it is not a letter.';
+  else if (g.flag) msg = 'There is one shape too many, and this one was left over. If it is a real letter, ignore the box that is not a letter instead.';
+  else if (g.owner) msg = `A dot or mark that belongs to “${g.owner.ch || '?'}”.`;
+  else msg = 'A small leftover mark. It is not used as a letter.';
+  $('shapeMsg').textContent = msg;
+  $('shapeChar').hidden = !canSet; $('shapeSet').hidden = !canSet;
+  $('shapeAuto').hidden = !(canSet && g.fixed);
+  $('shapeIgnore').hidden = ignored; $('shapeRestore').hidden = !ignored;
+  const key = boxOf(g).join(',') + (ignored ? 'i' : '') + (g.ch || '');
+  if (key !== S.panelKey){ S.panelKey = key; $('shapeChar').value = g.ch || ''; }
+  box.hidden = false;
+}
+function selectAt(x, y){
+  const g = S.info ? groupAt(shapeList(S.info), x, y) : null;
+  S.sel = g ? boxOf(g) : null;
+  draw(S.info); updateShapePanel();
+  if (g && !$('shapeChar').hidden && matchMedia('(pointer:fine)').matches){ $('shapeChar').focus(); $('shapeChar').select(); }
 }
 
 async function showFont(buf){
@@ -969,7 +1215,7 @@ async function run(){
   try{ info = analyze(o); }catch(e){ console.error(e); setStatus('Something went wrong while reading the image: ' + e.message, 'bad'); return; }
   if (id !== S.runId) return;
   $('empty').hidden = true; $('view').hidden = false; $('clearCrop').hidden = !S.crop;
-  draw(info); S.info = info; window.__info = info;
+  S.info = info; window.__info = info; draw(info); updateShapePanel();
   S.fontBuf = null; setExportsEnabled(false);
   if (info.error){
     const more = info.found >= info.N ? '' : ' Try a different darkness cut-off, or check that every character is listed.';
@@ -1058,11 +1304,60 @@ $('file').addEventListener('change', e => {
   if (f) loadFile(f);
   e.target.value = '';
 });
-const drop = $('drop');
-drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
-drop.addEventListener('dragleave', () => drop.classList.remove('over'));
-drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) loadFile(f); });
-drop.addEventListener('click', () => $('file').click());
+$('drop').addEventListener('click', () => $('file').click());
+
+// Drop an image anywhere on the page, or paste one. Dropped text and other things are left alone.
+let dragDepth = 0;
+const hasFiles = e => !!e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+const pickImage = files => Array.from(files).find(f => /^image\//.test(f.type)) || files[0];
+const endDrag = () => { dragDepth = 0; document.body.classList.remove('dragging'); };
+document.addEventListener('dragenter', e => { if (hasFiles(e)){ dragDepth++; document.body.classList.add('dragging'); } });
+document.addEventListener('dragleave', e => { if (hasFiles(e) && --dragDepth <= 0) endDrag(); });
+document.addEventListener('dragover', e => { if (hasFiles(e)){ e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
+document.addEventListener('drop', e => {
+  if (!hasFiles(e)) return;
+  e.preventDefault(); endDrag();
+  const f = pickImage(e.dataTransfer.files);
+  if (f) loadFile(f);
+});
+window.addEventListener('dragend', endDrag);
+document.addEventListener('paste', e => {
+  const files = e.clipboardData && e.clipboardData.files;
+  if (!files || !files.length) return;           // plain text pastes as usual
+  const f = Array.from(files).find(x => /^image\//.test(x.type));
+  if (!f) return;
+  e.preventDefault(); loadFile(f);
+});
+
+// straighten and rotate
+$('angle').addEventListener('input', e => { $('rotNote').textContent = ''; setRot(S.rot.q, +e.target.value, false); });
+$('rotL').addEventListener('click', () => { $('rotNote').textContent = ''; setRot(S.rot.q - 1, S.rot.a, true); });
+$('rotR').addEventListener('click', () => { $('rotNote').textContent = ''; setRot(S.rot.q + 1, S.rot.a, true); });
+$('resetRot').addEventListener('click', () => { $('rotNote').textContent = ''; setRot(0, 0, true); });
+$('autoAngle').addEventListener('click', () => {
+  const a = estimateSkew();
+  if (a === null){ $('rotNote').textContent = 'Could not find any letters to line up. Check the darkness cut-off.'; return; }
+  setRot(S.rot.q, a, true);   // measured on the quarter-turned original, so it replaces the current angle
+  $('rotNote').textContent = Math.abs(a) < .15 ? 'Already straight.' : `Straightened by ${a > 0 ? '+' : ''}${a.toFixed(1)}°.`;
+});
+
+// fix one shape
+const closePanel = () => { S.sel = null; draw(S.info); updateShapePanel(); };
+const applyChar = () => {
+  const g = selectedShape(), ch = Array.from($('shapeChar').value.trim())[0];
+  if (!g || !ch) return;
+  setFix(g, { ch });
+};
+$('shapeSet').addEventListener('click', applyChar);
+$('shapeChar').addEventListener('keydown', e => {
+  if (e.key === 'Enter'){ e.preventDefault(); applyChar(); }
+  else if (e.key === 'Escape'){ e.preventDefault(); closePanel(); }
+});
+$('shapeAuto').addEventListener('click', () => { const g = selectedShape(); if (g) setFix(g, null); });
+$('shapeIgnore').addEventListener('click', () => { const g = selectedShape(); if (g) setFix(g, { ign:true }); });
+$('shapeRestore').addEventListener('click', () => { const g = selectedShape(); if (g) setFix(g, null); });
+$('shapeClose').addEventListener('click', closePanel);
+$('clearFixes').addEventListener('click', () => { S.fix = []; S.sel = null; schedule(0); scheduleCheckpoint(); });
 $('presets').addEventListener('change', e => { const k = e.target.value; e.target.value = ''; if (k) applyPreset(k); });
 $('auto').addEventListener('click', () => { autoThreshold(); updateLabels(); onEdit(); schedule(0); });
 $('clearCrop').addEventListener('click', () => { S.crop = null; schedule(0); scheduleCheckpoint(); });
@@ -1092,18 +1387,28 @@ document.addEventListener('keydown', e => {
 
 // drag a box on the picture to limit detection to that area
 (() => {
-  const cv = $('view'); let start = null;
+  const cv = $('view'); let start = null, startC = null, dragged = false;
   const pos = e => { const r = cv.getBoundingClientRect(); return [ (e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height ]; };
-  cv.addEventListener('pointerdown', e => { if (!S.gray0) return; start = pos(e); cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointerdown', e => {
+    if (!S.gray0) return;
+    start = pos(e); startC = [e.clientX, e.clientY]; dragged = false; cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener('pointercancel', () => { start = null; });
   cv.addEventListener('pointermove', e => {
     if (!start) return;
+    if (!dragged){   // a press that barely moves is a click on a shape, not the start of a selection box
+      if (Math.hypot(e.clientX - startC[0], e.clientY - startC[1]) < 5) return;
+      dragged = true;
+    }
     const p = pos(e);
     S.crop = { x0: Math.max(0, Math.min(start[0], p[0])), y0: Math.max(0, Math.min(start[1], p[1])),
                x1: Math.min(S.w, Math.max(start[0], p[0])), y1: Math.min(S.h, Math.max(start[1], p[1])) };
     draw(S.info);
   });
   cv.addEventListener('pointerup', () => {
-    if (!start) return; start = null;
+    if (!start) return;
+    const s = start; start = null;
+    if (!dragged){ selectAt(s[0], s[1]); return; }
     if (S.crop && (S.crop.x1 - S.crop.x0 < 8 || S.crop.y1 - S.crop.y0 < 8)) S.crop = null;
     schedule(0); scheduleCheckpoint();
   });
