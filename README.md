@@ -6,20 +6,33 @@ Turn a picture of letters or numbers into a font you can install. Img2Font is fr
 
 ## Quick start
 
-1. **Add an image.** Drop a PNG or JPG anywhere on the page, paste one with Ctrl+V (Cmd+V on a Mac), or press **Select Files**. You can also pick a sample sheet from the "Try a sample sheet" menu.
-2. **Straighten it.** If the photo is tilted, press **Auto** under "Straighten", or drag the slider. **Rotate left** and **Rotate right** turn the picture in quarter turns.
-3. **Type what's on the sheet.** In "What is on the sheet?", type the characters one row at a time, in the order they appear, from left to right and top to bottom. For example, `ABC` on one row and `abc` on the next.
-4. **Check the outlines.** Each detected letter gets a blue box. If the boxes are wrong, adjust the darkness cut-off or drag a box around just the letters you want. To fix a single shape, click its box: you can give it a different letter or ignore it (see "Fixing one shape" below).
-5. **Try your font.** Type in "Try some text" to preview it.
-6. **Download.** Choose .ttf to install the font on a computer, or .woff for the web. "Copy CSS" gives you a ready-made `@font-face` rule with the font embedded.
+Img2Font is a three-step wizard. Steps 2 and 3 unlock once an image is loaded, and you can jump between steps at any time with the step bar at the top.
+
+1. **Image.** Drop a PNG or JPG anywhere on the page, paste one with Ctrl+V (Cmd+V on a Mac), or press **Select Files**. You can also pick a sample sheet from the "Try a sample sheet" menu. A thumbnail shows the loaded image, and the button changes to **Replace File**. The page moves to step 2 by itself once the image loads, or you can press **Next**.
+2. **Sheet & shapes.**
+   - Check the outlines. Each detected letter gets a blue box. If the boxes are wrong, drag a box around just the letters you want. To fix a single shape, click its box: you can give it a different letter or ignore it (see "Fixing one shape" below).
+   - Under "What is on the sheet?", type the characters one row at a time, in the order they appear, from left to right and top to bottom. For example, `ABC` on one row and `abc` on the next.
+   - Open **Advanced Options** if the result needs tuning (see below).
+   - Use the **Letters** grid to adjust the spacing around any single letter. Leave a box blank to use the general spacing.
+3. **Your font.** Give the font a name, type in "Try some text" to preview it, then download. Choose .ttf to install the font on a computer, or .woff for the web. "Copy CSS" gives you a ready-made `@font-face` rule with the font embedded.
+
+A tilted photo is straightened automatically when it loads, as long as the tilt is about 0.3° or more.
+
+## Advanced Options
+
+Most sheets work with the defaults. If not, open **Advanced Options** in step 2:
+
+- **Darkness cut-off** decides what counts as ink. **Auto** picks a value for you. Tick **Light shapes on dark** for light letters on a dark background.
+- **Smoothing** and **Simplify outlines** control how rounded and how detailed the traced outlines are.
+- **More options** has the speck and hole filters, the capital height, the side spacing, and whether letters in a row share one baseline.
 
 ## Tips for a good result
 
 - Use dark ink on light paper, with letters spaced apart. Letters that touch will be merged into one shape.
 - Keep the sheet flat and well lit. If the photo is tilted or shadowed, try the "Phone photo" sample to see how the settings handle it.
-- Keep dots on i and j close to their letters, and make sure descenders such as g, j, p, q, and y are listed under "Characters that hang below the baseline."
+- Keep dots on i and j close to their letters.
 - If the status says there are more shapes than characters, it usually means part of the sheet is being picked up as letters. Drag a box around just the letters.
-- Use the spacing box under a letter to adjust the gap on each side of it. Leave it blank to use the general spacing.
+- Use the spacing box under a letter in the Letters grid to adjust the gap on each side of it. Leave it blank to use the general spacing.
 
 ## About and credits
 
@@ -33,12 +46,12 @@ Click a box on the picture to select it. A small panel appears under the picture
 - **Ignore shape** leaves it out, for example a logo or smudge that was counted as a letter. If the status says there are too many shapes, click the box that is not a letter. The red boxes are only the leftovers, so the extra one may be a blue box.
 - **Restore shape** brings an ignored shape (drawn with a dashed grey box) back. **Reset shape fixes** clears all of them.
 
-Shape fixes are remembered by position, so they survive small changes to the sliders. Turning or straightening the picture, or loading a new image, clears them.
+Shape fixes are remembered by position, so they survive small changes to the settings. Loading a new image clears them.
 
 ## Controls
 
-- **Undo** (or Ctrl+Z / Cmd+Z) steps back through your changes, including loading an image, turning it, shape fixes, slider moves, spacing edits, and clearing.
-- **Clear** removes the image, resets the settings to their defaults, and clears the letter spacing. You can undo it.
+- **Undo** (or Ctrl+Z / Cmd+Z) steps back through your changes, including loading an image, shape fixes, setting changes, spacing edits, and clearing.
+- **Clear** removes the image, resets the settings to their defaults, clears the letter spacing, and takes you back to step 1. You can undo it.
 - Your settings and letter layout are saved in your browser, so they're still there next time. Images are not saved.
 
 ## Offline use
@@ -49,13 +62,16 @@ Img2Font works without an internet connection once it has loaded once. Open the 
 
 - `index.html`: the whole app, with its styles and code. It works on its own.
 - `sw.js`, `manifest.webmanifest`, `icon.svg`, `favicon.ico` and the `icon-*.png` / `favicon-32.png` / `apple-touch-icon.png` images: optional helpers for offline use, installing and the page icon. Img2Font still works without them.
+- `LICENSE`: the MIT License.
 
 ## Limits
 
 - Only basic characters are supported (the Unicode Basic Multilingual Plane). Characters outside that range are skipped.
 - Very large photos may be slow on older phones. The page resizes images to at most 3000 pixels on the longest side.
 - Connected cursive handwriting can't be split into letters yet. Write letters apart for best results.
+- Sheets photographed sideways or upside down can't be turned in the app. Rotate the picture before loading it.
+- The characters that hang below the baseline (g, j, p, q and y) are built in and can't be changed.
 
 ## License
 
-No license has been chosen yet. Add a `LICENSE` file before others reuse the code.
+Img2Font is released under the [MIT License](LICENSE). You can use, copy, modify and share it, including in commercial projects, as long as the copyright notice and license text stay with it.
