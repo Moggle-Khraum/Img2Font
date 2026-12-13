@@ -23,7 +23,7 @@ Turn a picture of letters or numbers into a font you can install. Img2Font is fr
 
 ## About and credits
 
-The footer of the page links to the GitHub source and has short **About** and **Credits** sections.
+The buttons at the top right of the page open the **Instructions** popup, link to the GitHub source, and show the **Credits**. The Instructions popup also opens by itself the first time you visit.
 
 ## Fixing one shape
 

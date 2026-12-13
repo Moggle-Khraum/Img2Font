@@ -80,18 +80,60 @@ canvas#view{width:100%;height:auto;display:block;cursor:crosshair;touch-action:n
 .g small{display:block;color:var(--mut);font-size:12px;margin:2px 0 6px}
 .g input{font-size:13px;padding:4px 6px;text-align:center}
 .exports{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.foot{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
-.foot p{margin:8px 0;max-width:70ch}
-.foot .links{margin:0 0 4px}
-.foot a{color:var(--acc)}
-.foot details{margin-top:8px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px 24px;margin:0 0 18px}
+.head .titles{flex:1 1 380px;min-width:0}
+.head .sub{margin:0}
+.actions{position:relative;display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:8px;font:inherit;line-height:1.2;text-decoration:none;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:999px;padding:10px 18px}
+.pill svg{width:18px;height:18px;flex:none}
+.pill.solid{background:var(--acc);color:var(--accfg);border-color:transparent;font-weight:500}
+.pill[aria-expanded=true]{border-color:var(--acc);background:var(--card)}
+.pop{position:absolute;right:0;top:calc(100% + 10px);z-index:30;width:min(340px,100%);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.pop[hidden]{display:none}
+.pop h2{margin:0 0 10px}
+.pop p{margin:8px 0 0;font-size:15px;color:var(--mut)}
+.pop p:first-of-type{color:var(--fg)}
+.pop a{color:var(--acc)}
+.iconbtn{position:absolute;top:10px;right:10px;width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:8px}
+.iconbtn svg{width:18px;height:18px}
+#help{padding:0;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--fg);width:min(580px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:hidden}
+#help[open]{display:flex;flex-direction:column}
+#help::backdrop{background:rgba(0,0,0,.55)}
+#help .hhead{padding:18px 56px 8px 22px}
+#help .hhead h2{margin:0;font-size:20px;text-transform:none;letter-spacing:0;color:var(--fg)}
+#help .hbody{padding:0 22px 8px;overflow-y:auto;font-size:15px}
+#help .hbody p{margin:8px 0;color:var(--mut)}
+#help .hbody ol{margin:10px 0;padding-left:22px}
+#help .hbody li{margin:0 0 10px}
+#help .hbody li b{color:var(--fg)}
+#help .hbody h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:16px 0 6px}
+#help .hbody ul{margin:0;padding-left:20px;color:var(--mut)}
+#help .hbody ul li{margin:0 0 6px}
+#help .hfoot{padding:12px 22px 18px;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--line)}
+@media (max-width:640px){.actions{gap:6px}.pill{padding:8px 8px;font-size:14px;gap:5px}.pill svg{width:16px;height:16px}}
 </style>
 </head>
 <body>
 <div id="dropVeil" aria-hidden="true"><span>Drop the image to load it</span></div>
 <div class="wrap">
-  <h1>Image to Font</h1>
-  <p class="sub">Turn a picture of letters or numbers into an installable font. Everything happens in your browser, and nothing is uploaded.</p>
+  <header class="head">
+    <div class="titles">
+      <h1>Image to Font</h1>
+      <p class="sub">Turn a picture of letters or numbers into an installable font. Everything happens in your browser, and nothing is uploaded.</p>
+    </div>
+    <div class="actions">
+      <button id="helpBtn" class="pill" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5"/><line x1="12" y1="17.8" x2="12" y2="17.8"/></svg>Instructions</button>
+      <a class="pill solid" href="https://github.com/Moggle-Khraum/Img2Font" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="8 6 2 12 8 18"/><polyline points="16 6 22 12 16 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>GitHub source</a>
+      <button id="creditsBtn" class="pill" type="button" aria-expanded="false" aria-controls="creditsPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>Credits</button>
+      <div id="creditsPop" class="pop" role="region" aria-labelledby="creditsTitle" hidden>
+        <button id="creditsClose" class="iconbtn" type="button" aria-label="Close credits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg></button>
+        <h2 id="creditsTitle">Credits</h2>
+        <p>Created by <a href="https://github.com/Moggle-Khraum" target="_blank" rel="noopener">Moggle-Khraum</a>.</p>
+        <p>The tracing, font building (TrueType and WOFF) and everything else on this page is plain JavaScript in a single file, with no third-party libraries.</p>
+        <p>The sample sheets are drawn with fonts already installed on your device.</p>
+      </div>
+    </div>
+  </header>
 
   <div class="topbar">
     <button id="undo" type="button" disabled>Undo</button>
@@ -210,22 +252,30 @@ canvas#view{width:100%;height:auto;display:block;cursor:crosshair;touch-action:n
     </div>
   </div>
 
-  <footer class="foot">
-    <p class="links">
-      <a href="https://github.com/Moggle-Khraum/Img2Font" target="_blank" rel="noopener">GitHub source</a>
-    </p>
-    <details id="about">
-      <summary>About</summary>
-      <p>Image to Font (Img2Font) turns a picture of letters or numbers into an installable .ttf or .woff font. Photograph or scan a sheet, type what is on it, and the page traces each shape into a glyph.</p>
-      <p>Everything runs in your browser. Your images are never uploaded, and only your settings are saved on your own device. Once the page has loaded, it also works offline.</p>
-    </details>
-    <details id="credits">
-      <summary>Credits</summary>
-      <p>Created by <a href="https://github.com/Moggle-Khraum" target="_blank" rel="noopener">Moggle-Khraum</a>.</p>
-      <p>The tracing, font building (TrueType and WOFF) and everything else on this page is plain JavaScript in a single file, with no third-party libraries.</p>
-      <p>The sample sheets are drawn with fonts already installed on your device.</p>
-    </details>
-  </footer>
+  <dialog id="help" aria-labelledby="helpTitle">
+    <button id="helpX" class="iconbtn" type="button" aria-label="Close instructions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg></button>
+    <div class="hhead"><h2 id="helpTitle">How Image to Font works</h2></div>
+    <div class="hbody">
+      <p>Turn a picture of letters or numbers into an installable .ttf or .woff font. Everything runs in your browser, so your images are never uploaded, and once the page has loaded it also works offline.</p>
+      <ol>
+        <li><b>Add an image.</b> Drop a PNG or JPG anywhere on the page, paste one with Ctrl+V (Cmd+V on a Mac), or press Select Files. You can also pick a sample sheet from the sample menu.</li>
+        <li><b>Straighten it.</b> If the photo is tilted, press Auto under Straighten, or drag the slider. Rotate left and Rotate right turn the picture in quarter turns.</li>
+        <li><b>Type what is on the sheet.</b> Under "What is on the sheet?", type the characters one row at a time, in the order they appear, left to right and top to bottom. For example, ABC on one row and abc on the next.</li>
+        <li><b>Check the outlines.</b> Each detected letter gets a blue box. If the boxes are wrong, adjust the darkness cut-off, or drag a box around just the letters you want. To fix a single shape, click its box: you can give it a different letter or ignore it.</li>
+        <li><b>Try your font.</b> Type in "Try some text" to preview it.</li>
+        <li><b>Download.</b> Choose .ttf to install the font on a computer, or .woff for the web. "Copy CSS" gives you a ready-made @font-face rule with the font embedded.</li>
+      </ol>
+      <h3>Tips for a good result</h3>
+      <ul>
+        <li>Use dark ink on light paper, with letters spaced apart. Letters that touch are merged into one shape.</li>
+        <li>Keep the sheet flat and well lit.</li>
+        <li>Keep dots on i and j close to their letters, and list g, j, p, q and y under "Characters that hang below the baseline".</li>
+        <li>Undo steps back through your changes, and Clear starts over. Your settings are saved in this browser, but images are not.</li>
+      </ul>
+      <p>You can open these instructions again any time with the Instructions button.</p>
+    </div>
+    <div class="hfoot"><button id="helpOk" class="primary" type="button" autofocus>Got it</button></div>
+  </dialog>
 </div>
 
 <script>
@@ -1421,6 +1471,32 @@ resetResults();
 S.lastSnap = takeSnap(); S.lastSig = currentSig();
 updateButtons();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  /* credits popover */
+  const cb = $('creditsBtn'), cp = $('creditsPop');
+  const setCredits = open => { cp.hidden = !open; cb.setAttribute('aria-expanded', String(open)); };
+  cb.addEventListener('click', e => { e.stopPropagation(); setCredits(cp.hidden); });
+  $('creditsClose').addEventListener('click', () => { setCredits(false); cb.focus(); });
+  document.addEventListener('click', e => { if (!cp.hidden && !cp.contains(e.target)) setCredits(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !cp.hidden){ setCredits(false); cb.focus(); } });
+
+  /* instructions popup, shown automatically on the first visit */
+  const SEEN = 'img2font-instructions-seen';
+  const dlg = $('help');
+  const openHelp = () => { setCredits(false); if (typeof dlg.showModal === 'function'){ if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', ''); };
+  const closeHelp = () => { if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open'); };
+  dlg.addEventListener('close', () => { try{ localStorage.setItem(SEEN, '1'); }catch(e){} });
+  $('helpBtn').addEventListener('click', openHelp);
+  $('helpX').addEventListener('click', closeHelp);
+  $('helpOk').addEventListener('click', closeHelp);
+  dlg.addEventListener('click', e => { if (e.target === dlg) closeHelp(); });   // click on the dimmed backdrop
+  let seen = false;
+  try{ seen = !!localStorage.getItem(SEEN); }catch(e){}
+  if (!seen) openHelp();
 })();
 </script>
 </body>
