@@ -21,6 +21,10 @@ Turn a picture of letters or numbers into a font you can install. Img2Font is fr
 - If the status says there are more shapes than characters, it usually means part of the sheet is being picked up as letters. Drag a box around just the letters.
 - Use the spacing box under a letter to adjust the gap on each side of it. Leave it blank to use the general spacing.
 
+## About and credits
+
+The footer of the page links to the GitHub source and has short **About** and **Credits** sections.
+
 ## Fixing one shape
 
 Click a box on the picture to select it. A small panel appears under the picture:

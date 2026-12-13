@@ -80,6 +80,11 @@ canvas#view{width:100%;height:auto;display:block;cursor:crosshair;touch-action:n
 .g small{display:block;color:var(--mut);font-size:12px;margin:2px 0 6px}
 .g input{font-size:13px;padding:4px 6px;text-align:center}
 .exports{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.foot{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+.foot p{margin:8px 0;max-width:70ch}
+.foot .links{margin:0 0 4px}
+.foot a{color:var(--acc)}
+.foot details{margin-top:8px}
 </style>
 </head>
 <body>
@@ -204,6 +209,23 @@ canvas#view{width:100%;height:auto;display:block;cursor:crosshair;touch-action:n
       </div>
     </div>
   </div>
+
+  <footer class="foot">
+    <p class="links">
+      <a href="https://github.com/Moggle-Khraum/Img2Font" target="_blank" rel="noopener">GitHub source</a>
+    </p>
+    <details id="about">
+      <summary>About</summary>
+      <p>Image to Font (Img2Font) turns a picture of letters or numbers into an installable .ttf or .woff font. Photograph or scan a sheet, type what is on it, and the page traces each shape into a glyph.</p>
+      <p>Everything runs in your browser. Your images are never uploaded, and only your settings are saved on your own device. Once the page has loaded, it also works offline.</p>
+    </details>
+    <details id="credits">
+      <summary>Credits</summary>
+      <p>Created by <a href="https://github.com/Moggle-Khraum" target="_blank" rel="noopener">Moggle-Khraum</a>.</p>
+      <p>The tracing, font building (TrueType and WOFF) and everything else on this page is plain JavaScript in a single file, with no third-party libraries.</p>
+      <p>The sample sheets are drawn with fonts already installed on your device.</p>
+    </details>
+  </footer>
 </div>
 
 <script>
