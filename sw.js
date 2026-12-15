@@ -1,7 +1,7 @@
-// Offline support for Img2Font. Network first, so updates show up right away;
+// Offline support for Img2Font and Scrib2Font. Network first, so updates show up right away;
 // the cache is used only when the network is unavailable.
-const CACHE = 'img2font-v4';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './favicon.ico',
+const CACHE = 'img2font-v5';
+const FILES = ['./', './index.html', './scrib2font.html', './manifest.webmanifest', './icon.svg', './favicon.ico',
   './favicon-32.png', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', event => {

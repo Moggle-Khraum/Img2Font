@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Image to Font</title>
-<meta name="description" content="Turn a picture of letters or numbers into an installable .ttf or .woff font, entirely in your browser.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Img2Font: Freely turn image to font</title>
+<meta name="description" content="Freely turn a picture of letters or numbers into an installable .ttf or .woff font, entirely in your browser.">
 <meta name="theme-color" content="#1f4fd8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -12,150 +12,164 @@
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-:root{
-  --bg:#f7f6f2; --fg:#1c1c1a; --mut:#66665f; --card:#ffffff; --line:#dcdad2;
-  --acc:#1f4fd8; --accfg:#ffffff; --bad:#b3261e; --ok:#1b7a3d; --warn:#9a5b00;
-  --field:#fbfaf7;
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    --bg:#151514; --fg:#ecebe6; --mut:#a19f95; --card:#1e1e1c; --line:#363530;
-    --acc:#7da2ff; --accfg:#0b1020; --bad:#ff8a80; --ok:#7bd88f; --warn:#f0b866;
-    --field:#171716;
-  }
-}
+
+:root{--bg:#f7f6f2;--fg:#1c1c1a;--mut:#66665f;--card:#ffffff;--line:#dcdad2;--acc:#1f4fd8;--accfg:#ffffff;--bad:#b3261e;--ok:#1b7a3d;--warn:#9a5b00;--field:#fbfaf7;--glass:rgba(247,246,242,.95)}
+@media (prefers-color-scheme: dark){:root{--bg:#151514;--fg:#ecebe6;--mut:#a19f95;--card:#1e1e1c;--line:#363530;--acc:#7da2ff;--accfg:#0b1020;--bad:#ff8a80;--ok:#7bd88f;--warn:#f0b866;--field:#171716;--glass:rgba(21,21,20,.95)}}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:1120px;margin:0 auto;padding:28px 16px 64px}
-h1{font-size:28px;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}
-.sub{color:var(--mut);margin:0 0 18px;max-width:62ch}
-.topbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 20px}
-.topbar .note{color:var(--mut);font-size:13px;margin-left:auto}
-.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
-@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
-.card + .card{margin-top:16px}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+.wrap{flex:1 0 auto;width:100%;max-width:1120px;margin:0 auto;padding:22px 16px 32px}
 h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 10px;font-weight:600}
 button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--field);color:var(--fg);border-radius:8px;padding:8px 12px}
 button:disabled{opacity:.45;cursor:default}
 button.primary{background:var(--acc);color:var(--accfg);border-color:transparent}
+button.ghost{background:transparent;color:var(--acc);border-color:var(--acc)}
 button.small{padding:5px 10px;font-size:14px}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 input[type=text],input[type=number],textarea,select{font:inherit;color:var(--fg);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%}
-textarea{min-height:90px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
-input[type=range]{width:100%;accent-color:var(--acc)}
 label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+
+/* sticky header */
+.site-header{position:sticky;top:0;z-index:40;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.site-header .inner{position:relative;max-width:1120px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 auto}
+.brand-icon{width:42px;height:42px;flex:none;border-radius:11px;display:block}
+.brand-mark{width:42px;height:42px;flex:none;border-radius:11px;background:var(--acc);color:var(--accfg);display:flex;align-items:center;justify-content:center}
+.brand-mark svg{width:24px;height:24px}
+.brand-name{margin:0;font-size:20px;line-height:1.15;font-weight:700;letter-spacing:-.01em}
+.brand-sub{margin:1px 0 0;color:var(--mut);font-size:14px;line-height:1.3}
+.header-actions{display:flex;gap:8px;flex:none}
+.icon-btn,.menu-btn{width:42px;height:42px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);flex:none}
+.icon-btn svg,.menu-btn svg{width:20px;height:20px}
+.icon-btn:hover,.icon-btn:focus-visible,.menu-btn:hover,.menu-btn[aria-expanded=true]{border-color:var(--acc);color:var(--acc)}
+.menu-btn{display:none}
+.menu{position:absolute;right:16px;top:calc(100% + 6px);z-index:60;width:min(270px,calc(100vw - 32px));background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.menu[hidden]{display:none}
+.menu a,.menu button{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:0;border-radius:10px;background:none;color:var(--fg);font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.menu a:hover,.menu button:hover{background:var(--field);color:var(--acc)}
+.menu svg{width:18px;height:18px;flex:none;color:var(--mut)}
+.hint-chip{margin:0;flex:none;padding:6px 14px;border-radius:999px;border:1px dashed var(--acc);background:var(--field);font-size:14px;white-space:nowrap}
+.hint-chip a{color:var(--acc);font-weight:600}
+.menu-hint{display:none;margin:0;padding:10px 12px 8px;font-size:14px;color:var(--mut);border-bottom:1px solid var(--line);margin-bottom:6px}
+.menu-hint a{display:inline;padding:0;color:var(--acc);font-weight:600}
+@media (max-width:899px){
+  .header-actions{display:none}
+  .menu-btn{display:inline-flex}
+  .hint-chip{display:none}
+  .menu-hint{display:block}
+  .brand-sub{font-size:13px}
+}
+
+/* footer */
+.site-footer{background:var(--card);border-top:1px solid var(--line);margin-top:auto}
+.site-footer .inner{max-width:1120px;margin:0 auto;padding:22px 16px 28px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.hint-banner{margin:0;padding:8px 18px;border-radius:999px;border:1px dashed var(--acc);background:var(--field);font-size:15px}
+.hint-banner a{color:var(--acc);font-weight:600}
+.footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px}
+.footer-links a,.footer-links button{background:none;border:0;padding:4px 2px;color:var(--mut);font:inherit;text-decoration:none;cursor:pointer}
+.footer-links a:hover,.footer-links button:hover{color:var(--acc);text-decoration:underline}
+
+/* popups */
+dialog.modal{position:fixed;margin:auto;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--fg);width:min(580px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:hidden}
+dialog.modal[open]{display:flex;flex-direction:column}
+dialog.modal::backdrop{background:rgba(0,0,0,.55)}
+.modal-x{position:absolute;top:10px;right:10px;width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--mut);border-radius:8px}
+.modal-x svg{width:18px;height:18px}
+.modal-head{padding:20px 56px 6px 22px}
+.modal-head h2{margin:0;font-size:20px;text-transform:none;letter-spacing:0;color:var(--fg);font-weight:700}
+.modal-body{padding:0 22px 8px;overflow-y:auto;font-size:15px}
+.modal-body p{margin:8px 0;color:var(--mut)}
+.modal-body p b,.modal-body li b{color:var(--fg)}
+.modal-body a{color:var(--acc);word-break:break-all}
+.modal-body ol{margin:10px 0;padding-left:22px}
+.modal-body li{margin:0 0 10px}
+.modal-body h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:16px 0 6px}
+.modal-body ul{margin:0;padding-left:20px;color:var(--mut)}
+.modal-body ul li{margin:0 0 6px}
+.modal-foot{padding:12px 22px 18px;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--line)}
+
+.topbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.topbar .note{color:var(--mut);font-size:13px;margin-left:auto}
+.steps{display:flex;gap:8px;margin:0 0 18px}
+.stepbtn{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;border-radius:999px;background:var(--card)}
+.stepbtn .num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:none;border-radius:50%;border:1px solid var(--line);font-size:13px}
+.stepbtn.on{background:var(--acc);color:var(--accfg);border-color:transparent;font-weight:500}
+.stepbtn.on .num{border-color:currentColor}
+.stepbtn:disabled{opacity:.45;cursor:not-allowed}
+.step[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.step2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
+.side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.wiznav{display:flex;justify-content:space-between;gap:8px;margin:18px 0}
+.wiznav .next{margin-left:auto}
+.hint{color:var(--mut);font-size:13px;margin:6px 0 0;min-height:1.2em}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .chk{display:flex;gap:8px;align-items:center;color:var(--fg);font-size:14px;margin:10px 0 0}
 .chk input{width:auto}
+input[type=range]{width:100%;accent-color:var(--acc)}
 .sliderhead{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin-top:10px}
 .drop{border:2px dashed var(--line);border-radius:12px;padding:16px 18px;display:flex;align-items:center;gap:16px;text-align:left;color:var(--mut);cursor:pointer}
 .drop .droptext{flex:1 1 auto;min-width:0}
 .drop .droptext .hint{margin:4px 0 0;min-height:0}
+.drop strong{color:var(--fg)}
 .drop button{flex:none}
 .thumb{flex:none;height:64px;width:auto;max-width:160px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px}
 .thumb[hidden]{display:none}
 @media (max-width:520px){.drop{flex-wrap:wrap}}
 body.dragging .drop{border-color:var(--acc);color:var(--fg)}
-#dropVeil{display:none;position:fixed;inset:8px;z-index:50;pointer-events:none;border:3px dashed var(--acc);border-radius:16px;background:color-mix(in srgb,var(--acc) 12%,transparent);align-items:center;justify-content:center;font-size:20px;font-weight:600;color:var(--fg)}
+#dropVeil{display:none;position:fixed;inset:8px;z-index:70;pointer-events:none;border:3px dashed var(--acc);border-radius:16px;background:color-mix(in srgb,var(--acc) 12%,transparent);align-items:center;justify-content:center;font-size:20px;font-weight:600;color:var(--fg)}
 body.dragging #dropVeil{display:flex}
 #dropVeil span{background:var(--card);border:1px solid var(--acc);border-radius:10px;padding:12px 20px}
+.viewbox{position:relative;background:#fff;border:1px solid var(--line);border-radius:10px;min-height:180px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.viewbox .empty{color:#66665f;padding:24px;text-align:center}
+canvas#view{width:100%;height:auto;display:block;cursor:crosshair;touch-action:none}
 .shapetools{margin-top:10px;padding:10px 12px;border:1px solid var(--acc);border-radius:10px;background:var(--field)}
 .shapetools[hidden]{display:none}
 .shapetools p{margin:0 0 8px;font-size:14px}
 .shapetools input[type=text]{width:64px;text-align:center}
 .shapetools button[hidden]{display:none}
-.drop strong{color:var(--fg)}
-details{margin-top:12px}
-summary{cursor:pointer;color:var(--mut);font-size:14px}
-.adv{margin-top:0}
-.adv>summary{font-size:13px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.viewbox{position:relative;background:var(--field);border:1px dashed var(--line);border-radius:10px;min-height:180px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.viewbox .empty{color:var(--mut);padding:24px;text-align:center}
-canvas#view{width:100%;height:auto;display:block;cursor:crosshair;touch-action:none}
-.status{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--field);border:1px solid var(--line);font-size:15px}
+.status{margin:0;padding:12px 14px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:15px}
+.status:empty{display:none}
 .status.ok{color:var(--ok)}
 .status.bad{color:var(--bad)}
 .status.warn{color:var(--warn)}
-.dlnote{color:var(--mut);font-size:13px;margin:8px 0 0}
-.hint{color:var(--mut);font-size:13px;margin:6px 0 0;min-height:1.2em}
+details{margin-top:0}
+summary{cursor:pointer;color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sample{font-size:32px;line-height:1.2;word-break:break-word;min-height:1.4em;margin:8px 0 4px}
-.glyphs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:12px;max-height:386px;overflow-y:auto;padding-right:6px}
-.g{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--field);text-align:center}
+.dlnote{color:var(--mut);font-size:13px;margin:8px 0 0}
+.glyphs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:12px;max-height:520px;overflow-y:auto;padding-right:6px}
+.g{border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--field);text-align:center}
 .g span{display:block;font-size:44px;line-height:1.1}
 .g small{display:block;color:var(--mut);font-size:12px;margin:2px 0 6px}
 .g input{font-size:13px;padding:4px 6px;text-align:center}
 .exports{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px 24px;margin:0 0 18px}
-.head .titles{flex:1 1 380px;min-width:0}
-.head .sub{margin:0}
-.steps{display:flex;gap:8px;margin:0 0 16px}
-.stepbtn{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;border-radius:999px;background:transparent}
-.stepbtn .num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:none;border-radius:50%;border:1px solid var(--line);font-size:13px}
-.stepbtn.on{background:var(--acc);color:var(--accfg);border-color:transparent;font-weight:500}
-.stepbtn.on .num{border-color:currentColor}
-.step[hidden]{display:none}
-.stepbtn:disabled{opacity:.45;cursor:not-allowed}
-.wiznav{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
-.wiznav .next{margin-left:auto}
-@media (max-width:520px){.steps{gap:4px}.stepbtn{padding:8px 6px;gap:5px;font-size:13px}}
-.head .titles{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
-.head .titles h1{margin:0}
-.head .titles .sub{flex:1 1 280px}
-.actions{position:relative;display:flex;flex-wrap:wrap;gap:8px}
-.pill{display:inline-flex;align-items:center;gap:8px;font:inherit;line-height:1.2;text-decoration:none;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:999px;padding:10px 18px}
-.pill svg{width:18px;height:18px;flex:none}
-.pill.solid{background:var(--acc);color:var(--accfg);border-color:transparent;font-weight:500}
-.pill[aria-expanded=true]{border-color:var(--acc);background:var(--card)}
-.pop{position:absolute;right:0;top:calc(100% + 10px);z-index:30;width:min(340px,100%);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
-.pop[hidden]{display:none}
-.pop h2{margin:0 0 10px}
-.pop p{margin:8px 0 0;font-size:15px;color:var(--mut)}
-.pop p:first-of-type{color:var(--fg)}
-.pop a{color:var(--acc)}
-.iconbtn{position:absolute;top:10px;right:10px;width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:8px}
-.iconbtn svg{width:18px;height:18px}
-#help{padding:0;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--fg);width:min(580px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:hidden}
-#help[open]{display:flex;flex-direction:column}
-#help::backdrop{background:rgba(0,0,0,.55)}
-#help .hhead{padding:18px 56px 8px 22px}
-#help .hhead h2{margin:0;font-size:20px;text-transform:none;letter-spacing:0;color:var(--fg)}
-#help .hbody{padding:0 22px 8px;overflow-y:auto;font-size:15px}
-#help .hbody p{margin:8px 0;color:var(--mut)}
-#help .hbody ol{margin:10px 0;padding-left:22px}
-#help .hbody li{margin:0 0 10px}
-#help .hbody li b{color:var(--fg)}
-#help .hbody h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:16px 0 6px}
-#help .hbody ul{margin:0;padding-left:20px;color:var(--mut)}
-#help .hbody ul li{margin:0 0 6px}
-#help .hfoot{padding:12px 22px 18px;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--line)}
-@media (max-width:640px){.actions{gap:6px}.pill{padding:8px 8px;font-size:14px;gap:5px}.pill svg{width:16px;height:16px}}
+select{width:auto}
+@media (max-width:860px){.step2{grid-template-columns:1fr}}
+@media (max-width:640px){
+  .glyphs{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stepbtn{padding:8px 6px;font-size:13px;gap:5px}
+  .steps{gap:4px}
+  .topbar .note{width:100%;margin-left:0}
+}
+
 </style>
 </head>
 <body>
 <div id="dropVeil" aria-hidden="true"><span>Drop the image to load it</span></div>
-<div class="wrap">
-  <header class="head">
-    <div class="titles">
-      <h1>Image to Font</h1>
-      <p class="sub">Turn a picture of letters or numbers into an installable font. Everything happens in your browser, and nothing is uploaded.</p>
+<header class="site-header">
+  <div class="inner">
+    <div class="brand"><img class="brand-icon" src="icon.svg" alt="">
+      <div><h1 class="brand-name">Img2Font</h1><p class="brand-sub">Freely turn image to font</p></div>
     </div>
-    <div class="actions">
-      <button id="helpBtn" class="pill" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5"/><line x1="12" y1="17.8" x2="12" y2="17.8"/></svg>Instructions</button>
-      <a class="pill solid" href="https://github.com/Moggle-Khraum/Img2Font" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="8 6 2 12 8 18"/><polyline points="16 6 22 12 16 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>GitHub source</a>
-      <button id="creditsBtn" class="pill" type="button" aria-expanded="false" aria-controls="creditsPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>Credits</button>
-      <div id="creditsPop" class="pop" role="region" aria-labelledby="creditsTitle" hidden>
-        <button id="creditsClose" class="iconbtn" type="button" aria-label="Close credits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg></button>
-        <h2 id="creditsTitle">Credits</h2>
-        <p>Created by <a href="https://github.com/Moggle-Khraum" target="_blank" rel="noopener">Moggle-Khraum</a>.</p>
-        <p>The tracing, font building (TrueType and WOFF) and everything else on this page is plain JavaScript in a single file, with no third-party libraries.</p>
-        <p>The sample sheets are drawn with fonts already installed on your device.</p>
-      </div>
-    </div>
-  </header>
+    <p class="hint-chip">Enjoying <b>'Img2Font'</b>? Try <a href="scrib2font.html">'Scrib2Font'</a>!</p>
+    <div class="header-actions"><button class="icon-btn" type="button" data-open="instructions" aria-label="Instructions" title="Instructions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></button><button class="icon-btn" type="button" data-open="about" aria-label="About" title="About"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg></button></div>
+    <button id="menuBtn" class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button>
+    <nav id="menu" class="menu" aria-label="Site menu" hidden><p class="menu-hint">Enjoying <b>'Img2Font'</b>? Try <a href="scrib2font.html">'Scrib2Font'</a>!</p><button type="button" data-open="instructions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg><span>Instructions</span></button><button type="button" data-open="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg><span>About</span></button><button type="button" data-open="credits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg><span>Credits</span></button><a href="https://github.com/Moggle-Khraum/Img2Font" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="8 6 2 12 8 18"/><polyline points="16 6 22 12 16 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg><span>GitHub Repo</span></a><a href="scrib2font.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/></svg><span>Scrib2Font</span></a></nav>
+  </div>
+</header>
 
+<main class="wrap" id="main">
   <div class="topbar">
     <button id="undo" type="button" disabled>Undo</button>
     <button id="clear" type="button">Clear</button>
@@ -169,31 +183,32 @@ canvas#view{width:100%;height:auto;display:block;cursor:crosshair;touch-action:n
   </nav>
 
   <section id="step1" class="step">
-  <div class="card">
-    <h2>1. Image</h2>
-    <div id="drop" class="drop">
-      <canvas id="thumb" class="thumb" hidden aria-label="Thumbnail of the loaded image"></canvas>
-      <div class="droptext">
-        <strong>Drop a PNG or JPG anywhere on this page</strong>
-        <div class="hint">You can also paste an image with Ctrl+V.</div>
+    <div class="card">
+      <h2>1. Image</h2>
+      <div id="drop" class="drop">
+        <canvas id="thumb" class="thumb" hidden aria-label="Thumbnail of the loaded image"></canvas>
+        <div class="droptext">
+          <strong>Drop a PNG or JPG anywhere on this page</strong>
+          <div class="hint">You can also paste an image with Ctrl+V.</div>
+        </div>
+        <button id="selectFiles" class="primary" type="button">Select Files</button>
       </div>
-      <button id="selectFiles" class="primary" type="button">Select Files</button>
+      <input type="file" id="file" accept="image/*" hidden>
+      <div class="row" style="margin-top:10px">
+        <select id="presets" aria-label="Try a sample sheet">
+          <option value="">Try a sample sheet…</option>
+          <option value="printed">Printed serif (demo)</option>
+          <option value="sans">Blocky sans-serif (demo)</option>
+          <option value="mono">Monospace (demo)</option>
+          <option value="photo">Phone photo, tilted (demo)</option>
+        </select>
+      </div>
     </div>
-    <input type="file" id="file" accept="image/*" hidden>
-    <div class="row" style="margin-top:10px">
-      <select id="presets" aria-label="Try a sample sheet">
-        <option value="">Try a sample sheet…</option>
-        <option value="printed">Printed serif (demo)</option>
-        <option value="sans">Blocky sans-serif (demo)</option>
-        <option value="mono">Monospace (demo)</option>
-        <option value="photo">Phone photo, tilted (demo)</option>
-      </select>
-    </div>
-  </div>
-    <div class="wiznav"><button type="button" class="primary next" data-go="next">Next</button></div>
+    <div class="wiznav"><span></span><button type="button" class="primary next" data-go="next">Next</button></div>
   </section>
 
   <section id="step2" class="step" hidden>
+    <div class="step2">
       <div class="card">
         <h2>Detected shapes</h2>
         <div class="viewbox" id="viewbox"><div class="empty" id="empty">Your image will appear here.</div><canvas id="view" hidden></canvas></div>
@@ -213,75 +228,91 @@ canvas#view{width:100%;height:auto;display:block;cursor:crosshair;touch-action:n
           <button id="clearCrop" class="small" type="button" hidden>Clear selection</button>
           <button id="clearFixes" class="small" type="button" hidden>Reset shape fixes</button>
         </div>
+      </div>
+
+      <div class="side">
         <div class="status" id="status" role="status" aria-live="polite"></div>
-      </div>
 
-      <div class="card">
-        <h2>2. What is on the sheet?</h2>
-        <label for="chars">Characters, one line per row, in the order they appear</label>
-        <textarea id="chars" spellcheck="false" placeholder="ABC&#10;abc&#10;123"></textarea>
-        <input type="hidden" id="desc" value="gjpqy">
-      </div>
-
-      <div class="card">
-        <details class="adv">
-        <summary>Advanced Options</summary>
-        <div class="sliderhead"><label for="thr" style="margin:0">Darkness cut-off</label><span id="thrVal"></span></div>
-        <div class="row" style="margin-top:6px">
-          <input type="range" id="thr" min="1" max="254" value="128" style="flex:1">
-          <button id="auto" class="small" type="button">Auto</button>
+        <div class="card">
+          <h2>2. What is on the sheet?</h2>
+          <label for="chars">Characters, one line per row, in the order they appear</label>
+          <textarea id="chars" spellcheck="false" placeholder="ABC&#10;abc&#10;123"></textarea>
+          <input type="hidden" id="desc" value="gjpqy">
         </div>
-        <label class="chk"><input type="checkbox" id="invert"> Light shapes on dark</label>
 
-        <div class="sliderhead"><label for="smooth" style="margin:0">Smoothing</label><span id="smoothVal"></span></div>
-        <input type="range" id="smooth" min="0" max="5" value="2">
-        <div class="sliderhead"><label for="simplify" style="margin:0">Simplify outlines</label><span id="simplifyVal"></span></div>
-        <input type="range" id="simplify" min="0" max="1.5" step="0.05" value="0.3">
+        <div class="card">
+          <details class="adv">
+            <summary>Advanced Options</summary>
+            <div class="sliderhead"><label for="thr" style="margin:0">Darkness cut-off</label><span id="thrVal"></span></div>
+            <div class="row" style="margin-top:6px">
+              <input type="range" id="thr" min="1" max="254" value="128" style="flex:1">
+              <button id="auto" class="small" type="button">Auto</button>
+            </div>
+            <label class="chk"><input type="checkbox" id="invert"> Light shapes on dark</label>
 
-        <details>
-          <summary>More options</summary>
-          <div class="pair" style="margin-top:8px">
-            <div><label for="minSpeck">Ignore specks under (px²)</label><input type="number" id="minSpeck" value="12" min="0"></div>
-            <div><label for="minHole">Ignore holes under (px²)</label><input type="number" id="minHole" value="6" min="0"></div>
-            <div><label for="cap">Capital height (font units)</label><input type="number" id="cap" value="700" min="100" max="900"></div>
-            <div><label for="bearing">Side spacing (units)</label><input type="number" id="bearing" value="30" min="0" max="300"></div>
-          </div>
-          <label class="chk"><input type="checkbox" id="shared" checked> Letters in a row share one baseline</label>
-        </details>
-        </details>
+            <div class="sliderhead"><label for="smooth" style="margin:0">Smoothing</label><span id="smoothVal"></span></div>
+            <input type="range" id="smooth" min="0" max="5" value="2">
+            <div class="sliderhead"><label for="simplify" style="margin:0">Simplify outlines</label><span id="simplifyVal"></span></div>
+            <input type="range" id="simplify" min="0" max="1.5" step="0.05" value="0.3">
+
+            <details>
+              <summary>More options</summary>
+              <div class="pair" style="margin-top:8px">
+                <div><label for="minSpeck">Ignore specks under (px²)</label><input type="number" id="minSpeck" value="12" min="0"></div>
+                <div><label for="minHole">Ignore holes under (px²)</label><input type="number" id="minHole" value="6" min="0"></div>
+                <div><label for="cap">Capital height (font units)</label><input type="number" id="cap" value="700" min="100" max="900"></div>
+                <div><label for="bearing">Side spacing (units)</label><input type="number" id="bearing" value="30" min="0" max="300"></div>
+              </div>
+              <label class="chk"><input type="checkbox" id="shared" checked> Letters in a row share one baseline</label>
+            </details>
+          </details>
+        </div>
       </div>
+    </div>
 
-      <div class="card">
-        <h2>Letters</h2>
-        <p class="hint" style="margin:0 0 4px">Spacing sets the gap on each side of a letter. Leave it blank to use the general value.</p>
-        <div class="glyphs" id="glyphs"></div>
-      </div>
     <div class="wiznav"><button type="button" data-go="prev">Back</button><button type="button" class="primary next" data-go="next">Next</button></div>
+
+    <div class="card">
+      <h2>Letters</h2>
+      <p class="hint" style="margin:0 0 4px">Spacing sets the gap on each side of a letter. Leave it blank to use the general value.</p>
+      <div class="glyphs" id="glyphs"></div>
+    </div>
   </section>
 
   <section id="step3" class="step" hidden>
-      <div class="card">
-        <h2>Your font</h2>
-        <label for="name">Font name</label>
-        <input type="text" id="name" value="MyTracedFont" spellcheck="false">
-        <label for="sampleText">Try some text</label>
-        <input type="text" id="sampleText" value="Hello, world 123" spellcheck="false">
-        <div class="sample" id="sample"></div>
-        <div class="dlnote" id="dlnote"></div>
-        <div class="exports">
-          <button id="download" class="primary" type="button" disabled>Download .ttf</button>
-          <button id="downloadWoff" type="button" disabled>Download .woff</button>
-          <button id="copyCss" type="button" disabled>Copy CSS</button>
-        </div>
-        <p class="hint" id="exportNote"></p>
+    <div class="card">
+      <h2>Your font</h2>
+      <label for="name">Font name</label>
+      <input type="text" id="name" value="MyTracedFont" spellcheck="false">
+      <label for="sampleText">Try some text</label>
+      <input type="text" id="sampleText" value="Hello, world 123" spellcheck="false">
+      <div class="sample" id="sample"></div>
+      <div class="dlnote" id="dlnote"></div>
+      <div class="exports">
+        <button id="download" class="primary" type="button" disabled>Download .ttf</button>
+        <button id="downloadWoff" type="button" disabled>Download .woff</button>
+        <button id="copyCss" type="button" disabled>Copy CSS</button>
       </div>
+      <p class="hint" id="exportNote"></p>
+    </div>
     <div class="wiznav"><button type="button" data-go="prev">Back</button></div>
   </section>
+</main>
 
-  <dialog id="help" aria-labelledby="helpTitle">
-    <button id="helpX" class="iconbtn" type="button" aria-label="Close instructions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg></button>
-    <div class="hhead"><h2 id="helpTitle">How Image to Font works</h2></div>
-    <div class="hbody">
+<footer class="site-footer">
+  <div class="inner">
+    <nav class="footer-links" aria-label="Footer">
+      <button type="button" data-open="about">About</button>
+      <button type="button" data-open="credits">Credits</button>
+      <a href="https://github.com/Moggle-Khraum/Img2Font" target="_blank" rel="noopener">GitHub Repo</a>
+      <a href="scrib2font.html">Scrib2Font</a>
+    </nav>
+  </div>
+</footer>
+<dialog id="instructions" class="modal" aria-labelledby="instructionsTitle">
+  <button class="modal-x" type="button" aria-label="Close" data-close ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg></button>
+  <div class="modal-head"><h2 id="instructionsTitle">How Img2Font works</h2></div>
+  <div class="modal-body">
       <p>Turn a picture of letters or numbers into an installable .ttf or .woff font. Everything runs in your browser, so your images are never uploaded, and once the page has loaded it also works offline.</p>
       <ol>
         <li><b>Add an image.</b> Drop a PNG or JPG anywhere on the page, paste one with Ctrl+V (Cmd+V on a Mac), or press Select Files. You can also pick a sample sheet from the sample menu.</li>
@@ -297,11 +328,26 @@ canvas#view{width:100%;height:auto;display:block;cursor:crosshair;touch-action:n
         <li>Keep dots on i and j close to their letters.</li>
         <li>Undo steps back through your changes, and Clear starts over. Your settings are saved in this browser, but images are not.</li>
       </ul>
-      <p>You can open these instructions again any time with the Instructions button.</p>
-    </div>
-    <div class="hfoot"><button id="helpOk" class="primary" type="button" autofocus>Got it</button></div>
-  </dialog>
-</div>
+      <p>You can open these instructions again any time from the Instructions button in the header or menu.</p></div>
+  <div class="modal-foot"><button class="primary" type="button" data-close>Got it</button></div>
+</dialog>
+<dialog id="about" class="modal" aria-labelledby="aboutTitle">
+  <button class="modal-x" type="button" aria-label="Close" data-close ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg></button>
+  <div class="modal-head"><h2 id="aboutTitle">About Img2Font</h2></div>
+  <div class="modal-body">
+      <p>Img2Font turns a picture of letters or numbers into a font you can install. It is free, runs entirely in your browser, and never uploads your images. Once the page has loaded, it works offline too.</p>
+      <p>GitHub Repo: <a href="https://github.com/Moggle-Khraum/Img2Font" target="_blank" rel="noopener">https://github.com/Moggle-Khraum/Img2Font</a></p></div>
+  <div class="modal-foot"><button class="primary" type="button" data-close>Got it</button></div>
+</dialog>
+<dialog id="credits" class="modal" aria-labelledby="creditsTitle">
+  <button class="modal-x" type="button" aria-label="Close" data-close ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg></button>
+  <div class="modal-head"><h2 id="creditsTitle">Credits</h2></div>
+  <div class="modal-body">
+      <p>Created by <a href="https://github.com/Moggle-Khraum" target="_blank" rel="noopener">Moggle-Khraum</a>.</p>
+      <p>The tracing, font building (TrueType and WOFF) and everything else on this page is plain JavaScript in a single file, with no third-party libraries.</p>
+      <p>The sample sheets are drawn with fonts already installed on your device.</p></div>
+  <div class="modal-foot"><button class="primary" type="button" data-close>Got it</button></div>
+</dialog>
 
 <script>
 (() => {
@@ -1507,33 +1553,44 @@ updateLabels();
 resetResults();
 S.lastSnap = takeSnap(); S.lastSig = currentSig();
 updateButtons();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
 })();
 </script>
 <script>
 (() => {
-  const $ = id => document.getElementById(id);
-  /* credits popover */
-  const cb = $('creditsBtn'), cp = $('creditsPop');
-  const setCredits = open => { cp.hidden = !open; cb.setAttribute('aria-expanded', String(open)); };
-  cb.addEventListener('click', e => { e.stopPropagation(); setCredits(cp.hidden); });
-  $('creditsClose').addEventListener('click', () => { setCredits(false); cb.focus(); });
-  document.addEventListener('click', e => { if (!cp.hidden && !cp.contains(e.target)) setCredits(false); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !cp.hidden){ setCredits(false); cb.focus(); } });
-
-  /* instructions popup, shown automatically on the first visit */
-  const SEEN = 'img2font-instructions-seen';
-  const dlg = $('help');
-  const openHelp = () => { setCredits(false); if (typeof dlg.showModal === 'function'){ if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', ''); };
-  const closeHelp = () => { if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open'); };
-  dlg.addEventListener('close', () => { try{ localStorage.setItem(SEEN, '1'); }catch(e){} });
-  $('helpBtn').addEventListener('click', openHelp);
-  $('helpX').addEventListener('click', closeHelp);
-  $('helpOk').addEventListener('click', closeHelp);
-  dlg.addEventListener('click', e => { if (e.target === dlg) closeHelp(); });   // click on the dimmed backdrop
+  const KEY = 'img2font-instructions-seen';   // same key as before, so returning visitors are not shown it again
+  const dlg = document.getElementById('instructions');
+  dlg.addEventListener('close', () => { try { localStorage.setItem(KEY, '1'); } catch (e) {} });
   let seen = false;
-  try{ seen = !!localStorage.getItem(SEEN); }catch(e){}
-  if (!seen) openHelp();
+  try { seen = !!localStorage.getItem(KEY); } catch (e) {}
+  if (!seen) dlg.showModal();
+})();
+</script>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const menu = $('menu'), menuBtn = $('menuBtn');
+  const setMenu = open => {
+    if (!menu || !menuBtn) return;
+    menu.hidden = !open;
+    menuBtn.setAttribute('aria-expanded', String(open));
+  };
+  if (menuBtn) menuBtn.addEventListener('click', e => { e.stopPropagation(); setMenu(menu.hidden); });
+  document.addEventListener('click', e => { if (menu && !menu.hidden && !menu.contains(e.target)) setMenu(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+  for (const b of document.querySelectorAll('[data-open]')) {
+    b.addEventListener('click', () => {
+      setMenu(false);
+      const d = $(b.dataset.open);
+      if (d && typeof d.showModal === 'function' && !d.open) d.showModal();
+    });
+  }
+  for (const d of document.querySelectorAll('dialog.modal')) {
+    for (const b of d.querySelectorAll('[data-close]')) b.addEventListener('click', () => d.close());
+    d.addEventListener('click', e => { if (e.target === d) d.close(); });   // click on backdrop
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 </script>
 </body>

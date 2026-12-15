@@ -34,9 +34,9 @@ Most sheets work with the defaults. If not, open **Advanced Options** in step 2:
 - If the status says there are more shapes than characters, it usually means part of the sheet is being picked up as letters. Drag a box around just the letters.
 - Use the spacing box under a letter in the Letters grid to adjust the gap on each side of it. Leave it blank to use the general spacing.
 
-## About and credits
+## About, credits and instructions
 
-The buttons at the top right of the page open the **Instructions** popup, link to the GitHub source, and show the **Credits**. The Instructions popup also opens by itself the first time you visit.
+The header has three icons: an open book for **Instructions**, a coffee cup for **About** (which also lists the GitHub repo), and, on phones, a three-line menu that holds all of them. The footer has **About**, **Credits**, **GitHub Repo** and a link to **Scrib2Font**. The Instructions popup also opens by itself the first time you visit.
 
 ## Fixing one shape
 
@@ -56,11 +56,12 @@ Shape fixes are remembered by position, so they survive small changes to the set
 
 ## Offline use
 
-Img2Font works without an internet connection once it has loaded once. Open the page in your browser and use the browser's "Install" or "Add to Home screen" option to keep it on your device.
+Img2Font and Scrib2Font work without an internet connection once they have loaded once. Open the page in your browser and use the browser's "Install" or "Add to Home screen" option to keep it on your device.
 
 ## Files
 
-- `index.html`: the whole app, with its styles and code. It works on its own.
+- `index.html`: the Img2Font app, with its styles and code. It works on its own.
+- `scrib2font.html`: Scrib2Font, a sister app that turns a picture of handwritten glyphs into a font. It works on its own and includes its font library, so it also works offline.
 - `sw.js`, `manifest.webmanifest`, `icon.svg`, `favicon.ico` and the `icon-*.png` / `favicon-32.png` / `apple-touch-icon.png` images: optional helpers for offline use, installing and the page icon. Img2Font still works without them.
 - `LICENSE`: the MIT License.
 
